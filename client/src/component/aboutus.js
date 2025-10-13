@@ -261,7 +261,7 @@ export default function AboutUs({ darkMode = false }) {
         <Reveal as="section" className="au-owner animated-border" delay={120}>
           <span className="au-owner-badge">Owner</span>
           <img
-            src="https://scontent.famm6-1.fna.fbcdn.net/v/t39.30808-6/434036733_2426139024244661_1131875076272113628_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeFipHkc6V8_1NJ-XVb2jxE8UxSyh2xmLd9TFLKHbGYt35h1C_X3elqXrJpOiqtWsuwFhXDb8m284vRk7e9AkgHt&_nc_ohc=cBdgWiXPZt4Q7kNvwFeI2LL&_nc_oc=AdkOFDa9HqO_4sfm87qAgl7UV5NzkebzhqLX-4YppL8ecJlX5FVKg4PPdzeWPbnbu6_TLZzuJyU2kFZqiZDMCtaI&_nc_zt=23&_nc_ht=scontent.famm6-1.fna&_nc_gid=09cw5PIVAX5XJjBJGyOnNw&oh=00_AfVOPErH8F1WWlRLUEq3EpXxPDR9bTcIono4kLKoYHaZtA&oe=68ADD94C"
+            src="https://scontent.famm6-1.fna.fbcdn.net/v/t39.30808-6/434036733_2426139024244661_1131875076272113628_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=a5f93a&_nc_ohc=Eny8wlZ14hMQ7kNvwHf89U2&_nc_oc=AdkDLDbpYPLsqUy99Dn2yO4xP2ocOIDAB6-5aML-jAgLcHyYutys0d021nJ71dPZb2ZJ4AYPrGSOpq_7fbWge8Hb&_nc_zt=23&_nc_ht=scontent.famm6-1.fna&_nc_gid=rHUAXDM84rXIM3Q2pqhGpA&oh=00_Afe8CdmrC0at8eTCj_TU9joLFl4xq505kBv1p40Se9eNdQ&oe=68F2674C"
             alt="Store owner"
             className="au-owner-photo"
           />
