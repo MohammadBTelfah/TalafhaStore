@@ -1,6 +1,8 @@
+import { API_BASE } from "../config";
 // DashboardStats.js
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { CountUp } from "../motion/motion";
 import {
   Container, Box, Grid, Card, CardContent, Typography, Chip, Stack, Avatar,
   Divider, Table, TableBody, TableCell, TableHead, TableRow, TableContainer,
@@ -16,7 +18,7 @@ import { LineChart } from "@mui/x-charts/LineChart";
 import { PieChart } from "@mui/x-charts/PieChart";
 
 // ✅ قاعدة الـ API من env (CRA)
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 
 const API = {
   summary: `${API_BASE}/api/admin/stats/summary`,
@@ -131,7 +133,7 @@ export default function DashboardStats() {
             <StatCard
               icon={<PeopleAltOutlined/>}
               title="Users"
-              primary={summary?.usersTotal ?? "—"}
+              primary={summary ? <CountUp value={summary.usersTotal} /> : "—"}
               secondary={`+${summary?.usersNew7d ?? 0} last 7d`}
               color="info"
             />
@@ -140,7 +142,7 @@ export default function DashboardStats() {
             <StatCard
               icon={<ShoppingCartOutlined/>}
               title="Orders"
-              primary={summary?.ordersTotal ?? "—"}
+              primary={summary ? <CountUp value={summary.ordersTotal} /> : "—"}
               color="primary"
             />
           </Grid>
@@ -148,7 +150,7 @@ export default function DashboardStats() {
             <StatCard
               icon={<MonetizationOnOutlined/>}
               title="Revenue (all time)"
-              primary={(summary?.revenueTotal ?? 0).toLocaleString()}
+              primary={<CountUp value={summary?.revenueTotal ?? 0} />}
               secondary={`7d: ${(summary?.revenue7d ?? 0).toLocaleString()}`}
               color="success"
             />
@@ -157,7 +159,7 @@ export default function DashboardStats() {
             <StatCard
               icon={<Inventory2Outlined/>}
               title="Products"
-              primary={summary?.productsTotal ?? "—"}
+              primary={summary ? <CountUp value={summary.productsTotal} /> : "—"}
               secondary={`${summary?.outOfStock ?? 0} out of stock`}
               color="warning"
             />

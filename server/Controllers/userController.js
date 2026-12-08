@@ -6,15 +6,7 @@ const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-function uploadToCloudinary(buffer, folder) {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream({ folder }, (err, result) => {
-      if (err) return reject(err);
-      resolve(result);
-    });
-    stream.end(buffer);
-  });
-}
+const uploadToCloudinary = require('../utils/uploadImage');
 
 
 exports.register = async (req, res) => {
@@ -71,6 +63,10 @@ if (req.file?.buffer) {
     );
     user.verifyToken = token;
 
+    // No email configured (local dev): skip verification so the account can log in
+    const emailConfigured = !!(process.env.EMAIL_USER && process.env.EMAIL_PASS);
+    if (!emailConfigured) user.verified = true;
+
     await user.save();
 
     // ✅ تحديد رابط الواجهة
@@ -85,11 +81,13 @@ if (req.file?.buffer) {
       <a href="${verificationUrl}">${verificationUrl}</a>
     `;
 
-    await sendEmail({
-      to: user.email,
-      subject: 'Verify your email - TalafhaStore',
-      html,
-    });
+    if (emailConfigured) {
+      await sendEmail({
+        to: user.email,
+        subject: 'Verify your email - TalafhaStore',
+        html,
+      });
+    }
 
     // ✅ الرد
     res.status(201).json({
@@ -132,7 +130,7 @@ exports.login = async (req, res) => {
     // ✅ إنشاء التوكن وفيه الدور
     const token = jwt.sign(
       { id: user._id, role: user.role }, // ← لازم تتأكد إنها هيك
-      process.env.JWT_SECRET || "your_jwt_secret",
+      process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
 
@@ -280,7 +278,7 @@ exports.requestPasswordReset = async (req, res) => {
     // ✅ أنشئ توكن قصير العمر
     const resetToken = jwt.sign(
       { id: user._id },
-      process.env.JWT_SECRET || "your_jwt_secret",
+      process.env.JWT_SECRET,
       { expiresIn: "15m" }
     );
 
@@ -326,7 +324,7 @@ exports.resetPassword = async (req, res) => {
     if (!token) return res.status(400).json({ message: "Token is missing" });
 
     // 1. فك تشفير التوكن
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your_jwt_secret");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const user = await User.findOne({
       _id: decoded.id,
@@ -358,7 +356,7 @@ exports.resetPassword = async (req, res) => {
 exports.verifyResetToken = async (req, res) => {
   try {
     const { token } = req.body;
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "your_jwt_secret");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const user = await User.findOne({
       _id: decoded.id,

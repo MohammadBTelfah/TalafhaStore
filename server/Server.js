@@ -1,4 +1,9 @@
 require('dotenv').config();
+
+// Fail fast on missing required config
+for (const k of ['MONGO_URI', 'JWT_SECRET', 'SESSION_SECRET']) {
+  if (!process.env[k]) { console.error(`❌ Missing required env var: ${k}`); process.exit(1); }
+}
 const express = require('express');
 const mongoose = require('mongoose');
 const session = require('express-session');
@@ -37,7 +42,7 @@ app.use(cors({
 
 // ✅ Session (لـ passport)
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'yourSecret',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: true,
 }));
@@ -72,10 +77,7 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/admin/stats', adminStatsRoutes);
 
 // ✅ MongoDB
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-}).then(() => {
+mongoose.connect(process.env.MONGO_URI).then(() => {
   console.log('✅ Connected to MongoDB');
 }).catch(err => {
   console.error('❌ MongoDB connection error:', err.message);

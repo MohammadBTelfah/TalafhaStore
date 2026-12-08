@@ -1,8 +1,8 @@
+import { API_BASE } from "../config";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const API_BASE =
-  process.env.REACT_APP_API_URL || window.API_BASE || "http://localhost:5002";
+
 
 export default function VerifyEmail() {
   const [status, setStatus] = useState("loading"); // loading | success | error

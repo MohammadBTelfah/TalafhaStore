@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 // adminusers.js
 import React, { useEffect, useState } from "react";
 import axios from "axios";
@@ -17,7 +18,7 @@ import {
   Alert,
 } from "@mui/material";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 const IMG_BASE  = `${API_BASE}/uploads`;
 
 // ✅ دالة موحّدة: تتعامل مع URL كامل أو filename قديم + تستبدل backslashes

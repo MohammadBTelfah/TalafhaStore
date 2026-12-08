@@ -1,0 +1,113 @@
+/* ================= Site-wide motion (colors untouched) ================= */
+:root {
+  --m-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --m-fast: 180ms;
+  --m-med: 320ms;
+  --m-slow: 650ms;
+}
+
+html { scroll-behavior: smooth; }
+
+/* ---------- Reveal on scroll (uses `translate`, so existing hover `transform`s keep working) ---------- */
+.m-reveal {
+  opacity: 0;
+  translate: 0 22px;
+  transition:
+    opacity var(--m-slow) var(--m-ease) var(--m-delay, 0ms),
+    translate var(--m-slow) var(--m-ease) var(--m-delay, 0ms);
+}
+.m-reveal.m-in { opacity: 1; translate: 0 0; }
+
+/* ---------- Navbar: soft shadow + blur once the page scrolls ---------- */
+header.MuiAppBar-root {
+  transition: box-shadow var(--m-med) var(--m-ease), backdrop-filter var(--m-med) var(--m-ease);
+}
+body.m-scrolled header.MuiAppBar-root {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* ---------- Buttons: lift on hover, press on click ---------- */
+button, .btn, .cu-btn, .MuiButton-root {
+  transition:
+    transform var(--m-fast) var(--m-ease),
+    box-shadow var(--m-med) var(--m-ease),
+    background-color var(--m-med) var(--m-ease),
+    color var(--m-med) var(--m-ease),
+    filter var(--m-med) var(--m-ease);
+}
+.btn:hover:not(:disabled), .cu-btn:hover:not(:disabled), .login-page .button input:hover, .register-page .button input:hover {
+  transform: translateY(-2px);
+}
+button:active:not(:disabled), .btn:active:not(:disabled), .MuiButton-root:active { transform: scale(0.96); }
+
+/* ---------- Cards: smooth lift on hover ---------- */
+.au-card, .cu-cards > *, .au-stat, .au-quote,
+[data-m-admin] .MuiCard-root {
+  transition:
+    transform 420ms var(--m-ease),
+    box-shadow 420ms var(--m-ease),
+    border-color var(--m-med) var(--m-ease);
+  will-change: transform;
+}
+.cu-cards > *:hover, .au-stat:hover, .au-quote:hover,
+[data-m-admin] .MuiCard-root:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+
+
+
+/* ---------- Inputs: smooth focus ---------- */
+input, select, textarea {
+  transition: border-color var(--m-med) var(--m-ease), box-shadow var(--m-med) var(--m-ease), background-color var(--m-med) var(--m-ease);
+}
+
+/* ---------- Modals & toasts (pages that render them with plain CSS) ---------- */
+.modal-backdrop:not(.m-js) { animation: m-fade var(--m-med) var(--m-ease) both; }
+.modal-backdrop:not(.m-js) > .modal { animation: m-pop 420ms var(--m-ease-spring) both; }
+
+/* ---------- Checkout: each step slides in when it mounts ---------- */
+.au-panel > section { animation: m-step 520ms var(--m-ease) both; }
+.au-panel > section .au-card { animation: m-rise 560ms var(--m-ease) both; }
+.au-panel > section .au-card + .au-card,
+.au-panel > section > :nth-child(2) { animation-delay: 90ms; }
+.au-stepper > * { transition: transform var(--m-med) var(--m-ease-spring), background-color var(--m-med) var(--m-ease), color var(--m-med) var(--m-ease), box-shadow var(--m-med) var(--m-ease), opacity var(--m-med) var(--m-ease); }
+@keyframes m-step { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Auth pages (login / register / password) ---------- */
+.login-page > *, .register-page > * { animation: m-rise 700ms var(--m-ease) both; }
+.login-page .input-box, .register-page .input-box {
+  animation: m-rise 600ms var(--m-ease) both;
+}
+.login-page .input-box:nth-child(2), .register-page .input-box:nth-child(2) { animation-delay: 70ms; }
+.login-page .input-box:nth-child(3), .register-page .input-box:nth-child(3) { animation-delay: 140ms; }
+.register-page .input-box:nth-child(4) { animation-delay: 210ms; }
+.register-page .input-box:nth-child(5) { animation-delay: 280ms; }
+.register-page .input-box:nth-child(6) { animation-delay: 350ms; }
+
+/* ---------- Footer links ---------- */
+footer a { transition: color var(--m-med) var(--m-ease), transform var(--m-fast) var(--m-ease), opacity var(--m-med) var(--m-ease); }
+footer a:hover { transform: translateY(-2px); }
+
+/* ---------- Keyframes ---------- */
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-pop { from { opacity: 0; transform: translateY(16px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes m-toast { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes m-bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.m-bump { animation: m-bump 420ms var(--m-ease-spring); }
+
+/* ---------- Respect users who turn motion off ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .m-reveal { opacity: 1; translate: none; }
+}

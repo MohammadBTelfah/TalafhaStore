@@ -1,6 +1,9 @@
+import { API_BASE } from "../config";
 // dash.js
 import * as React from 'react';
 import PropTypes from 'prop-types';
+import { AnimatePresence } from 'framer-motion';
+import { PageFade } from '../motion/motion';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
@@ -32,7 +35,7 @@ import OrdersManagement from '../adminComponent/adminOrders';
 import DashboardStats from './DashboardStats';
 
 // ✅ قاعدة الـ API من env (CRA). على Vercel ضِف REACT_APP_API_URL=https://talafhastore.onrender.com
-const API_BASE = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5002';
+
 
 const demoTheme = createTheme({
   cssVariables: { colorSchemeSelector: 'data-toolpad-color-scheme' },
@@ -42,7 +45,9 @@ const demoTheme = createTheme({
 
 function DemoPageContent({ pathname, profileData }) {
   return (
-    <Box sx={{ py: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+    <AnimatePresence mode="wait">
+    <PageFade key={pathname} style={{ width: '100%' }}>
+    <Box data-m-admin sx={{ py: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
       {pathname === "/dashboard" && (
         <Typography variant="h4" gutterBottom>
           <DashboardStats/>
@@ -75,6 +80,8 @@ function DemoPageContent({ pathname, profileData }) {
         </Typography>
       )}
     </Box>
+    </PageFade>
+    </AnimatePresence>
   );
 }
 

@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   AppBar, Box, Toolbar, IconButton, Typography, Menu, Avatar,
@@ -13,7 +14,7 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 const IMG_BASE = `${API_BASE}/uploads`;
 
 const GRAD = "linear-gradient(135deg, #71b7e6, #9b59b6)";

@@ -1,15 +1,7 @@
 const Product = require('../models/Products');
 const cloudinary = require('../utils/cloudinary');
 
-function uploadToCloudinary(buffer, folder) {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream({ folder }, (err, result) => {
-      if (err) return reject(err);
-      resolve(result);
-    });
-    stream.end(buffer);
-  });
-}
+const uploadToCloudinary = require('../utils/uploadImage');
 
 // ✅ Create product
 exports.createProduct = async (req, res) => {

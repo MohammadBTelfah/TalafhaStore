@@ -1,6 +1,8 @@
 import React, { useMemo, useState, useEffect } from "react";
 import "./App.css";
-import { BrowserRouter, Route, Routes, Outlet, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useOutlet } from "react-router-dom";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import { PageFade, SiteMotion } from "./motion/motion";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ThemeProvider, createTheme, CssBaseline } from "@mui/material";
 
@@ -33,6 +35,28 @@ function AppBackground({ darkMode }) {
   }, [darkMode, location.pathname]);
 
   return null;
+}
+
+/* Navbar + footer stay put; only the page content cross-fades */
+function AnimatedOutlet() {
+  const location = useLocation();
+  const outlet = useOutlet();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <PageFade key={location.pathname}>{outlet}</PageFade>
+    </AnimatePresence>
+  );
+}
+
+// Declared outside App so toggling dark mode doesn't remount every page
+function LayoutWithChrome({ darkMode, toggleDarkMode }) {
+  return (
+    <>
+      <Navbar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
+      <AnimatedOutlet />
+      <Footer darkMode={darkMode} />
+    </>
+  );
 }
 
 function App() {
@@ -69,23 +93,17 @@ function App() {
     [darkMode]
   );
 
-  const LayoutWithChrome = () => (
-    <>
-      <Navbar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
-      <Outlet />
-      <Footer darkMode={darkMode} />
-    </>
-  );
-
   return (
     <GoogleOAuthProvider clientId="1084671829453-fa427391f1jfk5fmr07mv57eclobfhfc.apps.googleusercontent.com">
       <BrowserRouter>
         <AppBackground darkMode={darkMode} />
+        <SiteMotion />
 
+        <MotionConfig reducedMotion="user">
         <ThemeProvider theme={theme}>
           <CssBaseline />
           <Routes>
-            <Route element={<LayoutWithChrome />}>
+            <Route element={<LayoutWithChrome darkMode={darkMode} toggleDarkMode={toggleDarkMode} />}>
               <Route path="/" element={<Home darkMode={darkMode} />} />
               <Route path="/about" element={<AboutUs darkMode={darkMode} />} />
               <Route path="/contact" element={<ContactUs darkMode={darkMode} />} />
@@ -100,17 +118,18 @@ function App() {
 
             </Route>
 
-            <Route path="/register" element={<RegistrationForm />} />
-            <Route path="/login" element={<LoginForm />} />
+            <Route path="/register" element={<PageFade><RegistrationForm /></PageFade>} />
+            <Route path="/login" element={<PageFade><LoginForm /></PageFade>} />
 
             <Route path="/dashboard" element={<DashboardLayoutSlots />} />
 
             <Route path="/oauth-success" element={<Success />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/forgot-password" element={<PageFade><ForgotPassword /></PageFade>} />
+            <Route path="/reset-password" element={<PageFade><ResetPassword /></PageFade>} />
+            <Route path="/verify-email" element={<PageFade><VerifyEmail /></PageFade>} />
           </Routes>
         </ThemeProvider>
+        </MotionConfig>
       </BrowserRouter>
     </GoogleOAuthProvider>
   );

@@ -10,7 +10,9 @@ const path = require('path');
 // على Render = https://talafhastore.onrender.com (تحطها في Settings → Environment)
 const BACKEND_BASE_URL = process.env.BACKEND_BASE_URL || 'http://localhost:5002';
 
-passport.use(
+if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+  console.warn('⚠️  Google login disabled: GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET not set');
+} else passport.use(
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID,

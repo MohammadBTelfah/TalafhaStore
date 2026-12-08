@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import {
@@ -31,7 +32,7 @@ import {
 import { format } from "date-fns";
 import { FaSearch, FaEdit } from "react-icons/fa";
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5002';
+
 const API_ROOT = `${API_BASE}/api/orders`;
 const ADMIN_LIST = `${API_ROOT}/admin/orders`;
 const UPDATE_STATUS = (id) => `${API_ROOT}/admin/orders/${id}/status`;

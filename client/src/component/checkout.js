@@ -1,11 +1,11 @@
+import { API_BASE } from "../config";
 // Checkout.jsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import "../styles/Checkout.css";
 
 // 👇 استخدم متغيّر البيئة أو الدومين المباشر في الإنتاج
-const API_BASE =
-  process.env.REACT_APP_API_URL || "https://talafhastore.onrender.com";
+
 
 export default function Checkout({
   darkMode = true,

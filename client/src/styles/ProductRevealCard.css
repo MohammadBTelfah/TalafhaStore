@@ -1,0 +1,98 @@
+/* ProductRevealCard — uses the products page tokens (--surface, --border, --text, --muted, --cta ...) */
+.prc {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius, 20px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-height: 380px;
+  transition: box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.prc:hover { box-shadow: 0 22px 48px rgba(0, 0, 0, 0.32); }
+
+/* image */
+.prc-media { position: relative; overflow: hidden; height: 224px; flex: none; }
+.prc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prc-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.35), transparent 60%); pointer-events: none; }
+
+/* dark glass so it stays readable on light and dark photos; the dot carries the status color */
+.prc-badge {
+  position: absolute; top: 14px; left: 14px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 11px 6px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; color: #fff;
+  background: rgba(11, 13, 25, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.prc-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.prc-badge.in::before  { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+.prc-badge.low::before { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.25); }
+.prc-badge.out::before { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.25); }
+
+.prc-fav {
+  position: absolute; top: 12px; right: 12px;
+  width: 36px; height: 36px; border-radius: 999px;
+  display: grid; place-items: center;
+  color: #fff; font-size: 16px;
+  background: rgba(11, 13, 25, 0.55);
+  border: 1px solid rgba(255,255,255,.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background-color .25s ease;
+}
+.prc-fav:hover { background: rgba(11, 13, 25, 0.75); }
+.prc-fav.on { background: var(--stock-out, #ef4444); border-color: transparent; }
+.prc-fav.on svg { fill: currentColor; }
+
+/* body */
+.prc-body { padding: 16px 18px 20px; display: grid; gap: 8px; }
+.prc-rating { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.prc-stars { display: inline-flex; gap: 2px; color: var(--muted); }
+.prc-stars .on { color: #facc15; fill: currentColor; }
+.prc-muted { color: var(--muted); font-size: 12.5px; }
+.prc-name { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: var(--text); }
+.prc-price { font-size: 22px; font-weight: 900; color: var(--white, #fff); }
+
+/* reveal panel */
+.prc-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background: rgba(11, 13, 25, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #f5f5f5;
+  cursor: default;
+}
+.prc-overlay-inner { padding: 18px; display: grid; gap: 14px; }
+.prc-h4 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+.prc-desc {
+  margin: 0; font-size: 13.5px; line-height: 1.55; color: #b7bccf;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.prc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.prc-fact { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 8px; text-align: center; }
+.prc-fact-val { font-weight: 800; font-size: 13px; }
+.prc-overlay .prc-muted { color: #b7bccf; font-size: 11.5px; }
+
+.prc-actions { display: grid; gap: 10px; }
+.prc-btn {
+  height: 42px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 800; font-size: 14px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.08);
+  color: #f5f5f5;
+  transition: background-color .25s ease, box-shadow .3s ease;
+}
+.prc-btn:hover { background: rgba(255,255,255,.14); }
+.prc-btn.cta { height: 48px; background: var(--cta, #22c55e); border-color: transparent; color: #fff; box-shadow: 0 10px 24px rgba(34,197,94,.28); }
+.prc-btn.cta:hover { background: var(--cta-hover, #1fb455); }
+.prc-btn:focus-visible, .prc-fav:focus-visible { outline: 2px solid #71b7e6; outline-offset: 2px; }

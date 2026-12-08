@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useEffect, useRef, useState } from "react";
 import { Snackbar, Box } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
@@ -5,7 +6,7 @@ import axios from "axios";
 
 import "../styles/Home.css";
 
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 
 /* -------------------- Reveal-on-scroll hook -------------------- */
 function useReveal(options = { threshold: 0.15 }) {

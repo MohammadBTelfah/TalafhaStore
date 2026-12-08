@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../styles/LoginStyle.css';
@@ -6,7 +7,7 @@ import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
 import axios from 'axios';
 
 // ⬅️ قاعدة الـ API من env (CRA)
-const API_BASE = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5002';
+
 
 export default function LoginForm() {
   const [formData, setFormData] = useState({ email: '', password: '' });

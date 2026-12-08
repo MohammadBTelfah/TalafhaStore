@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import {
@@ -9,7 +10,7 @@ import { FiEdit2, FiLock } from "react-icons/fi";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 // ✅ API base من env (CRA)
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 
 // 📦 STYLES
 const StyledPaper = styled(Paper)(({ theme }) => ({

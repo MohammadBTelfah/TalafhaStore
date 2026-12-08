@@ -1,8 +1,9 @@
+import { API_BASE } from "../config";
 // OrderHistory.jsx (deep-unwrap fix + fixed table columns)
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import "../styles/OrderHistory.css";
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 
 export default function OrderHistory({
   darkMode = true,

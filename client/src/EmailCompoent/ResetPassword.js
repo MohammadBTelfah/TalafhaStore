@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useState, useEffect } from 'react';
 import {
   Container,
@@ -16,7 +17,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
 // ✅ قاعدة الـ API (env في المحلي/Vercel) مع fallback للإنتاج
-const API_BASE = process.env.REACT_APP_API_URL || 'https://talafhastore.onrender.com';
+
 
 export default function ResetPassword() {
   const navigate = useNavigate();

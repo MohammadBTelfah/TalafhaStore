@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useRef, useState } from 'react';
 import '../styles/RegStyle.css';
 import { useNavigate } from 'react-router-dom';
@@ -5,7 +6,7 @@ import axios from 'axios';
 import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
 
 let debounceTimeout;
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 
 
 export default function RegistrationForm() {

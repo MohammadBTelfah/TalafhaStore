@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import {
@@ -6,7 +7,7 @@ import {
 } from '@mui/material';
 
 // ✅ قاعدة الـ API من env (CRA). محليًا تقدر تخلي .env = http://127.0.0.1:5002
-const API_BASE = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5002';
+
 
 export function Category() {
   const [name, setName] = useState('');

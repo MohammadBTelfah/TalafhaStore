@@ -1,8 +1,9 @@
+import { API_BASE } from "../config";
 import React, { useState } from "react";
 import "../styles/ContactUs.css";
 import { FaInstagram, FaGithub, FaFacebook, FaXTwitter } from "react-icons/fa6";
 
-const API_URL_CREATE = "http://localhost:5002/api/contact/create";
+const API_URL_CREATE = `${API_BASE}/api/contact/create`;
 
 export default function ContactUs({ darkMode }) {
   const [values, setValues] = useState({

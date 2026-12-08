@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 import React, { useState } from 'react';
 import {
   Container,
@@ -13,7 +14,7 @@ import SendIcon from '@mui/icons-material/Send';
 import axios from 'axios';
 
 // ✅ قاعدة الـ API: من env أو fallback للإنتاج
-const API_BASE = process.env.REACT_APP_API_URL || '"http://127.0.0.1:5002"';
+
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');

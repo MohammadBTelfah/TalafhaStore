@@ -1,3 +1,4 @@
+import { API_BASE } from "../config";
 // ProductManagement.js
 import React, { useState, useEffect } from "react";
 import {
@@ -13,7 +14,7 @@ import { useDropzone } from "react-dropzone";
 import "../styles/productMangment.css";
 
 // ✅ قاعدة API من env (CRA)
-const API_BASE = process.env.REACT_APP_API_URL || "http://127.0.0.1:5002";
+
 const IMG_BASE = `${API_BASE}/uploads`;
 
 // ✅ توحيد بناء رابط الصورة (Cloudinary URL أو filename قديم)
