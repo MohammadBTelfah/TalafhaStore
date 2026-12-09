@@ -47,11 +47,13 @@ const allowedOrigins = [
   'https://talafha-store.vercel.app',
   process.env.FRONTEND_URL,
 ].filter(Boolean);
+// This project's own Vercel deployment URLs only (scoped to the team slug)
+const vercelProjectOrigin = /^https:\/\/qandeel-[a-z0-9]+-mohammedtelfahs-projects\.vercel\.app$/;
 
 app.use(cors({
   origin(origin, cb) {
     // allow same-origin / server-to-server / curl (no Origin header)
-    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    if (!origin || allowedOrigins.includes(origin) || vercelProjectOrigin.test(origin)) return cb(null, true);
     return cb(new Error('Not allowed by CORS'));
   },
   credentials: true,
