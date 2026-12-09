@@ -1,0 +1,44 @@
+# Render Blueprint for the Talafha/Qandeel backend (Express API).
+# Deploy: Render Dashboard → New → Blueprint → pick this repo (branch: fix/revive).
+# Secrets (sync:false) are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: talafha-store-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: node Server.js
+    healthCheckPath: /api/products/getall
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # --- Required (enter values in the Render dashboard) ---
+      - key: MONGO_URI          # MongoDB Atlas SRV string (database included)
+        sync: false
+      - key: JWT_SECRET         # long random string
+        sync: false
+      - key: SESSION_SECRET     # long random string
+        sync: false
+      - key: FRONTEND_URL       # your Vercel URL, e.g. https://qandeel.vercel.app
+        sync: false
+      - key: BACKEND_BASE_URL   # this service URL, e.g. https://talafha-store-api.onrender.com
+        sync: false
+      # --- Optional (leave blank to disable that feature) ---
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      - key: MAIL_TO
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
