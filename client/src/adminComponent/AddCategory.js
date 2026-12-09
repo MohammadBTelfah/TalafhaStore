@@ -79,7 +79,14 @@ export function Category() {
   };
 
   return (
-    <Box sx={{ p: 4 }}>
+    <Box sx={{ p: { xs: 1, md: 2 } }}>
+      <Box className="q-page-head">
+        <div>
+          <h1 className="q-page-title">Categories</h1>
+          <p className="q-page-sub">Organize your products</p>
+        </div>
+      </Box>
+
       <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
         <Typography variant="h6" gutterBottom>
           Add New Category

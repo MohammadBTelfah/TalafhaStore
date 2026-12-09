@@ -119,7 +119,10 @@ export default function DashboardStats() {
     <Box sx={{ width: "100%", display: "flex", justifyContent: "center" }}>
       <Box sx={{ width: "100%", maxWidth: 1280, px: { xs: 2, md: 3 }, py: 4, mx: "auto" }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 4 }}>
-          <Typography variant="h4" fontWeight={800}>Dashboard</Typography>
+          <div>
+            <h1 className="q-page-title">Dashboard</h1>
+            <p className="q-page-sub">Your store at a glance</p>
+          </div>
           <Tooltip title="Reload">
             <IconButton onClick={fetchAll}><RefreshIcon/></IconButton>
           </Tooltip>

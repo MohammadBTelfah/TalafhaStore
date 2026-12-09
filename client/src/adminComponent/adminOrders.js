@@ -181,10 +181,13 @@ const confirmStatusChange = async () => {
   }
 
   return (
-    <Box p={3}>
-      <Typography variant="h4" gutterBottom>
-        Orders Management
-      </Typography>
+    <Box p={{ xs: 1, md: 2 }}>
+      <Box className="q-page-head">
+        <div>
+          <h1 className="q-page-title">Orders</h1>
+          <p className="q-page-sub">Track and update customer orders</p>
+        </div>
+      </Box>
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} md={6}>

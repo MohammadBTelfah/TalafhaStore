@@ -188,9 +188,12 @@ const AdminProfile = ({ profileData }) => {
   return (
     <Container maxWidth="md">
       <Box sx={{ py: 4 }}>
-        <Typography variant="h3" align="center" gutterBottom>
-          Admin Profile
-        </Typography>
+        <Box className="q-page-head" sx={{ justifyContent: "center", textAlign: "center" }}>
+          <div>
+            <h1 className="q-page-title">Profile</h1>
+            <p className="q-page-sub">Your account details</p>
+          </div>
+        </Box>
 
         <StyledPaper elevation={3}>
           <Box sx={{ position: "relative", mb: 4 }}>

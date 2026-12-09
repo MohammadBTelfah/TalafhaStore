@@ -1,9 +1,10 @@
 import { API_BASE } from "../config";
-// dash.js
+// dash.js — Qandeel glassy admin shell
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import { AnimatePresence } from 'framer-motion';
-import { PageFade } from '../motion/motion';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
+import Lenis from 'lenis';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
@@ -31,51 +32,54 @@ import RedeemIcon from '@mui/icons-material/Redeem';
 import CategoryIcon from '@mui/icons-material/Category';
 import OrdersManagement from '../adminComponent/adminOrders';
 import DashboardStats from './DashboardStats';
+import '../styles/adminGlass.css';
 
-// API base comes from REACT_APP_API_URL (see config.js)
-
+gsap.registerPlugin(useGSAP);
 
 const demoTheme = makeQandeelAdminTheme();
 
-function DemoPageContent({ pathname, profileData }) {
+const prefersReduced = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// One orchestrated entrance per page change
+function Reveal({ pathname, children }) {
+  const scope = React.useRef(null);
+  useGSAP(
+    () => {
+      if (prefersReduced() || !scope.current) return;
+      gsap.from(scope.current.children, {
+        y: 24,
+        opacity: 0,
+        duration: 0.7,
+        ease: 'power3.out',
+        stagger: 0.08,
+        clearProps: 'transform,opacity',
+      });
+    },
+    { scope, dependencies: [pathname], revertOnUpdate: true }
+  );
   return (
-    <AnimatePresence mode="wait">
-    <PageFade key={pathname} style={{ width: '100%' }}>
-    <Box data-m-admin sx={{ py: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-      {pathname === "/dashboard" && (
-        <Typography variant="h4" gutterBottom>
-          <DashboardStats/>
-        </Typography>
-      )}
+    <div ref={scope} className="q-reveal">
+      {children}
+    </div>
+  );
+}
 
-      {pathname ==="/Profile" && <AdminProfile profileData={profileData} />}
-
-      {pathname === "/Product" && (
-        <Typography variant="h4" gutterBottom>
-          <ProductDashboard/>
-        </Typography>
-      )}
-
-      {pathname === "/category" && (
-        <Typography variant="h4" gutterBottom>
-          <Category/>
-        </Typography>
-      )}
-
-      {pathname === "/users" && (
-        <Typography variant="h4" gutterBottom>
-          <AllUsers/>
-        </Typography>
-      )}
-
-      {pathname === "/orders" && (
-        <Typography variant="h4" gutterBottom>
-          <OrdersManagement/>
-        </Typography>
-      )}
+function DemoPageContent({ pathname, profileData }) {
+  const pages = {
+    '/dashboard': <DashboardStats />,
+    '/Profile': <AdminProfile profileData={profileData} />,
+    '/Product': <ProductDashboard />,
+    '/category': <Category />,
+    '/users': <AllUsers />,
+    '/orders': <OrdersManagement />,
+  };
+  return (
+    <Box data-m-admin sx={{ width: '100%', px: { xs: 1, md: 2 }, py: { xs: 1.5, md: 2.5 } }}>
+      <Reveal pathname={pathname}>{pages[pathname] || pages['/dashboard']}</Reveal>
     </Box>
-    </PageFade>
-    </AnimatePresence>
   );
 }
 
@@ -107,8 +111,8 @@ function ToolbarActionsSearch({ onLogout, role }) {
 
 function SidebarFooter({ mini }) {
   return (
-    <Typography variant="caption" sx={{ m: 1, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-      {mini ? '' : `© ${new Date().getFullYear()} Qandeel`}
+    <Typography variant="caption" sx={{ m: 1, whiteSpace: 'nowrap', overflow: 'hidden', opacity: 0.7 }}>
+      {mini ? '✦' : `© ${new Date().getFullYear()} Qandeel`}
     </Typography>
   );
 }
@@ -116,7 +120,7 @@ SidebarFooter.propTypes = { mini: PropTypes.bool.isRequired };
 
 function CustomAppTitle() {
   return (
-    <Stack direction="row" alignItems="center" spacing={1.5} sx={{ color: "text.primary", "& .q-logo": { color: "inherit" } }}>
+    <Stack direction="row" alignItems="center" spacing={1.5} sx={{ color: 'text.primary', '& .q-logo': { color: 'inherit' } }}>
       <Logo size={28} />
       <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
         Admin
@@ -141,53 +145,87 @@ function DashboardLayoutSlots(props) {
     { segment: 'dashboard', title: 'Dashboard', icon: <DashboardIcon /> },
     { segment: 'orders', title: 'Orders', icon: <ShoppingCartIcon /> },
     { segment: 'Profile', title: 'Profile', icon: <AccountBoxIcon /> },
-    ...(isAdmin ? [
-      { segment: 'Product', title: 'Products', icon: <RedeemIcon /> },
-      { segment: 'category', title: 'Categories', icon: <CategoryIcon /> },
-      { segment: 'users', title: 'Users', icon: <AccountBoxIcon /> },
-    ] : []),
+    ...(isAdmin
+      ? [
+          { segment: 'Product', title: 'Products', icon: <RedeemIcon /> },
+          { segment: 'category', title: 'Categories', icon: <CategoryIcon /> },
+          { segment: 'users', title: 'Users', icon: <AccountBoxIcon /> },
+        ]
+      : []),
   ];
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (!token) { navigate('/login'); return; }
+    if (!token) {
+      navigate('/login');
+      return;
+    }
 
     async function fetchData() {
       try {
         const res = await axios.get(`${API_BASE}/api/users/profile`, {
           headers: { Authorization: `Bearer ${token}` },
-          // withCredentials: true, // فعّلها فقط إذا كنت تستخدم كوكيز مشتركة
         });
         setIsAdmin(res.data.role === 'admin');
         setProfileData(res.data);
       } catch (error) {
-        console.error("Error fetching profile data:", error);
+        console.error('Error fetching profile data:', error);
         navigate('/login');
       }
     }
     fetchData();
   }, [navigate]);
 
-  const { window } = props;
+  // Lenis smooth scroll on the Toolpad main content region
+  useEffect(() => {
+    if (prefersReduced()) return undefined;
+    let lenis;
+    let rafId;
+    const timer = setTimeout(() => {
+      const main = document.querySelector('.q-admin main');
+      if (!main) return;
+      lenis = new Lenis({
+        wrapper: main,
+        content: main.firstElementChild || main,
+        duration: 1.05,
+        smoothWheel: true,
+      });
+      const loop = (time) => {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (lenis) lenis.destroy();
+    };
+  }, []);
+
+  const { window: win } = props;
   const router = useDemoRouter('/dashboard');
-  const demoWindow = window !== undefined ? window() : undefined;
+  const demoWindow = win !== undefined ? win() : undefined;
 
   return (
-    <DemoProvider window={demoWindow}>
-      <AppProvider navigation={NAVIGATION} router={router} theme={demoTheme} window={demoWindow}>
-        <DashboardLayout
-          slots={{
-            appTitle: CustomAppTitle,
-            toolbarActions: () => (
-              <ToolbarActionsSearch onLogout={handleLogout} role={profileData.role} />
-            ),
-            sidebarFooter: SidebarFooter,
-          }}
-        >
-          <DemoPageContent profileData={profileData} pathname={router.pathname} />
-        </DashboardLayout>
-      </AppProvider>
-    </DemoProvider>
+    <div className="q-admin">
+      <div className="q-aurora" aria-hidden="true">
+        <i />
+      </div>
+      <DemoProvider window={demoWindow}>
+        <AppProvider navigation={NAVIGATION} router={router} theme={demoTheme} window={demoWindow}>
+          <DashboardLayout
+            slots={{
+              appTitle: CustomAppTitle,
+              toolbarActions: () => <ToolbarActionsSearch onLogout={handleLogout} role={profileData.role} />,
+              sidebarFooter: SidebarFooter,
+            }}
+          >
+            <DemoPageContent profileData={profileData} pathname={router.pathname} />
+          </DashboardLayout>
+        </AppProvider>
+      </DemoProvider>
+    </div>
   );
 }
 

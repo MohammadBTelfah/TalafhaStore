@@ -4,10 +4,9 @@ import React, { useState, useEffect } from "react";
 import {
   Box, Container, Typography, TextField, Button, Table, TableBody,
   TableCell, TableContainer, TableHead, TableRow, Paper, IconButton,
-  Select, MenuItem, InputLabel, FormControl, CssBaseline, Dialog,
+  Select, MenuItem, InputLabel, FormControl, Dialog,
   DialogTitle, DialogContent, DialogActions, Switch
 } from "@mui/material";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { Delete, Edit } from "@mui/icons-material";
 import axios from "axios";
 import { useDropzone } from "react-dropzone";
@@ -25,7 +24,6 @@ const getImageUrl = (v) => {
 };
 
 const ProductManagement = () => {
-  const [darkMode, setDarkMode] = useState(true);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -36,8 +34,6 @@ const ProductManagement = () => {
     prodName: "", prodPrice: "", prodDescription: "", prodCategory: "",
     prodStock: "", prodBrand: "", prodImage: null, discount: 0, isFeatured: false
   });
-
-  const theme = createTheme({ palette: { mode: darkMode ? "dark" : "light" } });
 
   const fetchProducts = async () => {
     try {
@@ -167,14 +163,12 @@ const ProductManagement = () => {
   );
 
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <Container>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mt={4} mb={2}>
-          <Typography variant="h4">Product Management</Typography>
-          <Button onClick={() => setDarkMode(!darkMode)}>
-            {darkMode ? "Light Mode" : "Dark Mode"}
-          </Button>
+      <Container maxWidth="lg" sx={{ py: 1 }}>
+        <Box className="q-page-head">
+          <div>
+            <h1 className="q-page-title">Products</h1>
+            <p className="q-page-sub">Create, edit and manage your catalog</p>
+          </div>
         </Box>
 
         <Paper className="product-form">
@@ -305,7 +299,6 @@ const ProductManagement = () => {
           </DialogActions>
         </Dialog>
       </Container>
-    </ThemeProvider>
   );
 };
 

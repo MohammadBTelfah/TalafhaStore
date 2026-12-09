@@ -124,19 +124,15 @@ export default function AdminUsers() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Paper elevation={2} sx={{ p: 2, mb: 2 }}>
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          gap={2}
-        >
-          <h2 style={{ margin: 0 }}>Users</h2>
-          <Button variant="outlined" onClick={fetchUsers}>
-            Refresh
-          </Button>
-        </Stack>
-      </Paper>
+      <Box className="q-page-head">
+        <div>
+          <h1 className="q-page-title">Users</h1>
+          <p className="q-page-sub">Manage accounts and roles</p>
+        </div>
+        <Button variant="outlined" onClick={fetchUsers}>
+          Refresh
+        </Button>
+      </Box>
 
       <Paper elevation={3}>
         <Table>

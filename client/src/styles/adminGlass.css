@@ -1,0 +1,205 @@
+/* ============================================================
+   Qandeel Admin — Glass design system
+   Warm palette + frosted glass + aurora backdrop
+   Scheme toggled by Toolpad via [data-toolpad-color-scheme]
+   ============================================================ */
+
+:root {
+  --q-primary: #C65D3A;
+  --q-primary-2: #D6B98C;
+  --q-accent: #E3B162;
+  --q-ink: #3B2A20;
+
+  /* glass tokens (light) */
+  --glass-bg: rgba(255, 253, 249, 0.58);
+  --glass-bg-strong: rgba(255, 253, 249, 0.80);
+  --glass-bg-soft: rgba(255, 253, 249, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.60);
+  --glass-rim: rgba(198, 93, 58, 0.20);
+  --glass-shadow: 0 14px 44px rgba(59, 42, 32, 0.14);
+  --glass-shadow-lg: 0 26px 70px rgba(59, 42, 32, 0.22);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.70), inset 0 -1px 0 rgba(59, 42, 32, 0.04);
+  --glass-blur: blur(20px) saturate(165%);
+  --glass-blur-lg: blur(30px) saturate(175%);
+  --head-tint: rgba(198, 93, 58, 0.08);
+  --row-hover: rgba(198, 93, 58, 0.07);
+  --field-bg: rgba(255, 255, 255, 0.45);
+
+  /* aurora blobs (light) */
+  --au-1: rgba(198, 93, 58, 0.42);
+  --au-2: rgba(214, 185, 140, 0.50);
+  --au-3: rgba(227, 177, 98, 0.38);
+  --au-base-a: #FBF5EC;
+  --au-base-b: #F4E6D6;
+}
+
+[data-toolpad-color-scheme="dark"] {
+  --glass-bg: rgba(39, 28, 21, 0.56);
+  --glass-bg-strong: rgba(39, 28, 21, 0.82);
+  --glass-bg-soft: rgba(39, 28, 21, 0.40);
+  --glass-border: rgba(244, 233, 218, 0.14);
+  --glass-rim: rgba(218, 116, 81, 0.30);
+  --glass-shadow: 0 16px 48px rgba(0, 0, 0, 0.48);
+  --glass-shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.60);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --head-tint: rgba(218, 116, 81, 0.14);
+  --row-hover: rgba(218, 116, 81, 0.12);
+  --field-bg: rgba(255, 255, 255, 0.05);
+
+  --au-1: rgba(198, 93, 58, 0.40);
+  --au-2: rgba(124, 45, 18, 0.45);
+  --au-3: rgba(227, 177, 98, 0.22);
+  --au-base-a: #1B130E;
+  --au-base-b: #241610;
+}
+
+/* ---------- Aurora backdrop ---------- */
+.q-admin {
+  position: relative;
+  min-height: 100vh;
+}
+.q-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 120% at 50% -10%, var(--au-base-b), var(--au-base-a) 60%);
+}
+.q-aurora::before,
+.q-aurora::after,
+.q-aurora i {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+.q-aurora::before {
+  width: 46vw; height: 46vw;
+  top: -10vw; left: -6vw;
+  background: var(--au-1);
+  animation: q-float-1 22s ease-in-out infinite;
+}
+.q-aurora::after {
+  width: 40vw; height: 40vw;
+  bottom: -12vw; right: -6vw;
+  background: var(--au-2);
+  animation: q-float-2 26s ease-in-out infinite;
+}
+.q-aurora i {
+  width: 34vw; height: 34vw;
+  top: 30%; left: 55%;
+  background: var(--au-3);
+  animation: q-float-3 30s ease-in-out infinite;
+}
+
+/* keep all app chrome above the aurora */
+.q-admin > *:not(.q-aurora) {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes q-float-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vw, 4vw) scale(1.12); }
+}
+@keyframes q-float-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-5vw, -4vw) scale(1.15); }
+}
+@keyframes q-float-3 {
+  0%, 100% { transform: translate(-50%, 0) scale(1); }
+  50% { transform: translate(-58%, -6vw) scale(0.9); }
+}
+
+/* ---------- GSAP reveal base ---------- */
+.q-reveal > * {
+  will-change: transform, opacity;
+}
+
+/* ---------- Page header band ---------- */
+.q-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.q-page-title {
+  font-family: "Bricolage Grotesque", "Figtree", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  font-size: clamp(1.6rem, 1rem + 1.6vw, 2.4rem);
+  background: linear-gradient(120deg, var(--q-primary), var(--q-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.q-page-sub {
+  margin: 6px 0 0;
+  opacity: 0.7;
+  font-size: 0.95rem;
+}
+
+/* ---------- Custom scrollbar ---------- */
+.q-admin *::-webkit-scrollbar { width: 11px; height: 11px; }
+.q-admin *::-webkit-scrollbar-track { background: transparent; }
+.q-admin *::-webkit-scrollbar-thumb {
+  background: var(--glass-rim);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.q-admin *::-webkit-scrollbar-thumb:hover { background: var(--q-primary); background-clip: content-box; }
+
+/* ---------- x-charts polish ---------- */
+.q-admin .MuiChartsAxis-line,
+.q-admin .MuiChartsAxis-tick { stroke: var(--glass-rim); }
+.q-admin .MuiChartsAxis-tickLabel { fill: currentColor; opacity: 0.7; font-size: 11px; }
+
+/* ---------- Dropzone (products) ---------- */
+.q-admin .dropzone {
+  margin-top: 14px;
+  padding: 28px 16px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1.5px dashed var(--glass-rim);
+  background: var(--field-bg);
+  cursor: pointer;
+  transition: border-color .25s ease, background .25s ease, transform .25s ease;
+}
+.q-admin .dropzone:hover {
+  border-color: var(--q-primary);
+  transform: translateY(-2px);
+}
+
+/* ---------- Accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-blur: none; --glass-blur-lg: none; }
+  .q-aurora::before, .q-aurora::after, .q-aurora i { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-aurora::before, .q-aurora::after, .q-aurora i { animation: none; }
+  .q-reveal > * { will-change: auto; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bg: rgba(255,253,249,0.94); --glass-bg-strong: rgba(255,253,249,0.97); }
+  [data-toolpad-color-scheme="dark"] { --glass-bg: rgba(39,28,21,0.94); --glass-bg-strong: rgba(39,28,21,0.97); }
+}
+
+/* ---------- Neutralize storefront-token surfaces inside admin ---------- */
+.q-admin .product-form {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  border-radius: 20px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  padding: 22px;
+}
+.q-admin .product-table { border-radius: 20px; }
