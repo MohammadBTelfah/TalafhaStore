@@ -1,98 +1,43 @@
 import { API_BASE } from "../config";
-import React, { useState } from 'react';
-import {
-  Container,
-  TextField,
-  Typography,
-  Button,
-  Box,
-  Paper,
-  Snackbar,
-  Alert
-} from '@mui/material';
-import SendIcon from '@mui/icons-material/Send';
-import axios from 'axios';
-
-// ✅ قاعدة الـ API: من env أو fallback للإنتاج
-
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import axios from "axios";
+import AuthShell, { AuthField, AuthBanner } from "../theme/AuthShell";
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' });
+  const [result, setResult] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setResult(null);
     try {
-      const res = await axios.post(`${API_BASE}/api/users/request-password-reset`, { email });
-      setSnackbar({ open: true, message: res.data.message, severity: 'success' });
+      const res = await axios.post(`${API_BASE}/api/users/request-password-reset`, { email: email.trim() });
+      setResult({ ok: true, text: res.data.message || "If this email has an account, a reset link is on its way." });
     } catch (err) {
-      setSnackbar({
-        open: true,
-        message: err.response?.data?.message || 'Something went wrong.',
-        severity: 'error'
-      });
+      setResult({ ok: false, text: err.response?.data?.message || "We couldn't send the link. Please try again." });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Container maxWidth="sm" sx={{ mt: 10 }}>
-      <Paper elevation={4} sx={{ p: 4, borderRadius: 4 }}>
-        <Typography variant="h4" fontWeight="bold" gutterBottom>
-          Forgot Password?
-        </Typography>
-        <Typography variant="body1" mb={3} color="text.secondary">
-          Enter your email to receive a password reset link.
-        </Typography>
-
-        <form onSubmit={handleSubmit}>
-          <TextField
-            fullWidth
-            label="Email Address"
-            variant="outlined"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            sx={{ mb: 3 }}
-          />
-
-          <Button
-            fullWidth
-            variant="contained"
-            type="submit"
-            color="primary"
-            endIcon={<SendIcon />}
-            disabled={loading}
-          >
-            {loading ? 'Sending...' : 'Send Reset Link'}
-          </Button>
-        </form>
-      </Paper>
-
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={5000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-      >
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{
-            width: '100%',
-            fontSize: '1.1rem',
-            py: 2,
-            px: 3,
-            borderRadius: 2
-          }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Container>
+    <AuthShell
+      title="Reset your password"
+      lead="Enter the email you signed up with and we'll send you a link to choose a new password."
+      aside="Lost your key? We'll let you in."
+      footer={<>Remembered it? <Link className="qa-link" to="/login">Back to log in</Link></>}
+    >
+      <form className="qa-form" onSubmit={handleSubmit}>
+        {result && <AuthBanner variant={result.ok ? "ok" : "err"}>{result.text}</AuthBanner>}
+        <AuthField label="Email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com" autoComplete="email" maxLength={120} required />
+        <button type="submit" className="q-btn q-btn--primary qa-submit" disabled={loading}>
+          {loading ? "Sending…" : "Send reset link"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

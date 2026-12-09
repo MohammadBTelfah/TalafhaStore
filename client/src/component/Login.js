@@ -1,114 +1,77 @@
 import { API_BASE } from "../config";
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import '../styles/LoginStyle.css';
-import { FcGoogle } from 'react-icons/fc';
-import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
-import axios from 'axios';
-
-// ⬅️ قاعدة الـ API من env (CRA)
-
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { FcGoogle } from "react-icons/fc";
+import axios from "axios";
+import AuthShell, { AuthField, AuthBanner } from "../theme/AuthShell";
 
 export default function LoginForm() {
-  const [formData, setFormData] = useState({ email: '', password: '' });
-  const [showPassword, setShowPassword] = useState(false);
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
   const [shake, setShake] = useState(false);
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (errorMessage) setErrorMessage("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
-      const res = await axios.post(`${API_BASE}/api/users/login`, formData, {
-        // لو بتستخدم كوكيز على الدومين نفسه فعّل السطر التالي
-        // withCredentials: true,
+      const res = await axios.post(`${API_BASE}/api/users/login`, {
+        email: formData.email.trim(),
+        password: formData.password,
       });
 
-      localStorage.setItem('token', res.data.token);
-      const userRole = res.data.role || (res.data.user && res.data.user.role) || 'user';
-      localStorage.setItem('role', userRole);
+      localStorage.setItem("token", res.data.token);
+      const role = res.data.role || res.data.user?.role || "user";
+      localStorage.setItem("role", role);
 
       setSuccess(true);
-      setTimeout(() => {
-        const role = res.data.role || res.data.user?.role;
-        window.location.href = role === 'admin' ? '/dashboard' : '/';
-      }, 2500);
+      setTimeout(() => { window.location.href = role === "admin" ? "/dashboard" : "/"; }, 900);
     } catch (err) {
-      console.error('Login error:', err.response?.data?.message || err.message);
-      setErrorMessage(err.response?.data?.message || 'Password is not correct');
+      setErrorMessage(err.response?.data?.message || "Email or password is incorrect.");
       setShake(true);
       setTimeout(() => setShake(false), 500);
+      setLoading(false);
     }
   };
 
   const handleGoogleLogin = () => {
-    window.open(`${API_BASE}/api/users/google`, '_self');
+    window.open(`${API_BASE}/api/users/google`, "_self");
   };
 
   return (
-    <div className="login-page">
-      {success && (
-        <div className="success-overlay">
-          <span className="check-icon">✔</span>
-        </div>
-      )}
+    <AuthShell
+      title="Welcome back"
+      lead="Log in to see your cart, orders and profile."
+      footer={<>New to Qandeel? <Link className="qa-link" to="/register">Create an account</Link></>}
+    >
+      <form className={`qa-form ${shake ? "qa-shake" : ""}`} onSubmit={handleSubmit} noValidate={false}>
+        {success && <AuthBanner>Logged in. Taking you there…</AuthBanner>}
+        {errorMessage && <AuthBanner variant="err">{errorMessage}</AuthBanner>}
 
-      <div className={`login-container ${success ? 'blur-background' : ''}`}>
-        <div className="title">Login</div>
-        <form onSubmit={handleSubmit}>
-          <div className="input-box">
-            <span className="details">Email</span>
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
+        <AuthField label="Email" name="email" type="email" value={formData.email} onChange={handleChange}
+          placeholder="you@example.com" autoComplete="email" maxLength={120} required />
+        <AuthField label="Password" name="password" toggle value={formData.password} onChange={handleChange}
+          placeholder="Your password" autoComplete="current-password" maxLength={128} required />
 
-          <div className={`input-box password-box ${shake ? 'shake' : ''}`}>
-            <span className="details">Password</span>
-            <div className="password-input-wrapper">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                name="password"
-                placeholder="Enter your password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-                className={errorMessage ? 'error' : ''}
-              />
-              <span className="eye-icon" onClick={() => setShowPassword(!showPassword)}>
-                {showPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
-              </span>
-            </div>
-            {errorMessage && <div className="error-message">{errorMessage}</div>}
-          </div>
-
-          <Link to="/forgot-password" className="forgot-password-link">
-            Forgot password?
-          </Link>
-
-          <div className="button">
-            <input type="submit" value="Login" />
-          </div>
-        </form>
-
-        <div className="google-login" onClick={handleGoogleLogin}>
-          <FcGoogle size={22} style={{ marginRight: '10px' }} />
-          Login with Google
+        <div className="qa-row">
+          <Link to="/forgot-password" className="qa-link">Forgot password?</Link>
         </div>
 
-        <div className="footer">
-          Don't have an account? <Link to="/register">Register</Link>
-        </div>
-      </div>
-    </div>
+        <button type="submit" className="q-btn q-btn--primary qa-submit" disabled={loading || success}>
+          {loading || success ? "Logging in…" : "Log in"}
+        </button>
+      </form>
+
+      <div className="qa-or">or</div>
+      <button type="button" className="qa-google" onClick={handleGoogleLogin}>
+        <FcGoogle size={22} aria-hidden /> Continue with Google
+      </button>
+    </AuthShell>
   );
 }

@@ -7,16 +7,14 @@ import { PageFade } from '../motion/motion';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import Chip from '@mui/material/Chip';
-import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { createTheme } from '@mui/material/styles';
-import CloudCircleIcon from '@mui/icons-material/CloudCircle';
+import { Link as RouterLink } from 'react-router-dom';
+import { makeQandeelAdminTheme } from '../theme/muiTheme';
+import Logo from '../theme/Logo';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import SearchIcon from '@mui/icons-material/Search';
+import StorefrontIcon from '@mui/icons-material/Storefront';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { AppProvider } from '@toolpad/core/AppProvider';
 import { DashboardLayout, ThemeSwitcher } from '@toolpad/core/DashboardLayout';
@@ -34,14 +32,10 @@ import CategoryIcon from '@mui/icons-material/Category';
 import OrdersManagement from '../adminComponent/adminOrders';
 import DashboardStats from './DashboardStats';
 
-// ✅ قاعدة الـ API من env (CRA). على Vercel ضِف REACT_APP_API_URL=https://talafhastore.onrender.com
+// API base comes from REACT_APP_API_URL (see config.js)
 
 
-const demoTheme = createTheme({
-  cssVariables: { colorSchemeSelector: 'data-toolpad-color-scheme' },
-  colorSchemes: { light: true, dark: true },
-  breakpoints: { values: { xs: 0, sm: 600, md: 600, lg: 1200, xl: 1536 } },
-});
+const demoTheme = makeQandeelAdminTheme();
 
 function DemoPageContent({ pathname, profileData }) {
   return (
@@ -90,28 +84,20 @@ DemoPageContent.propTypes = { pathname: PropTypes.string.isRequired };
 function ToolbarActionsSearch({ onLogout, role }) {
   return (
     <Stack direction="row" alignItems="center" spacing={2}>
-      <Typography variant="body1" sx={{ fontWeight: 'bold', mr: 2 }}>
-        {role === 'admin' ? '👋 Welcome Admin' : '👋 Welcome User'}
+      <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>
+        {role === 'admin' ? 'Signed in as admin' : 'Signed in'}
       </Typography>
 
-      <TextField
-        label="Search"
-        variant="outlined"
-        size="small"
-        sx={{ display: { xs: 'none', md: 'inline-flex' }, mr: 1 }}
-        InputProps={{
-          endAdornment: (
-            <IconButton type="button" aria-label="search" size="small">
-              <SearchIcon />
-            </IconButton>
-          ),
-        }}
-      />
+      <Tooltip title="View store">
+        <IconButton component={RouterLink} to="/" aria-label="View store">
+          <StorefrontIcon />
+        </IconButton>
+      </Tooltip>
 
       <ThemeSwitcher />
 
-      <Tooltip title="Logout">
-        <IconButton color="error" onClick={onLogout}>
+      <Tooltip title="Log out">
+        <IconButton onClick={onLogout} aria-label="Log out">
           <LogoutIcon />
         </IconButton>
       </Tooltip>
@@ -122,7 +108,7 @@ function ToolbarActionsSearch({ onLogout, role }) {
 function SidebarFooter({ mini }) {
   return (
     <Typography variant="caption" sx={{ m: 1, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-      {mini ? '© MUI' : `© ${new Date().getFullYear()} Made with love by MUI`}
+      {mini ? '' : `© ${new Date().getFullYear()} Qandeel`}
     </Typography>
   );
 }
@@ -130,15 +116,11 @@ SidebarFooter.propTypes = { mini: PropTypes.bool.isRequired };
 
 function CustomAppTitle() {
   return (
-    <Stack direction="row" alignItems="center" spacing={2}>
-      <CloudCircleIcon fontSize="large" color="primary" />
-      <Typography variant="h6" sx={{ fontWeight: 'bold', fontSize: '1.2rem' }}>
-        Talafha
+    <Stack direction="row" alignItems="center" spacing={1.5} sx={{ color: "text.primary", "& .q-logo": { color: "inherit" } }}>
+      <Logo size={28} />
+      <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
+        Admin
       </Typography>
-      <Chip size="small" label="LIVE" color="success" />
-      <Tooltip title="Connected to production">
-        <CheckCircleIcon color="success" fontSize="small" />
-      </Tooltip>
     </Stack>
   );
 }
@@ -155,13 +137,13 @@ function DashboardLayoutSlots(props) {
   };
 
   const NAVIGATION = [
-    { kind: 'header', title: 'Main items' },
+    { kind: 'header', title: 'Store' },
     { segment: 'dashboard', title: 'Dashboard', icon: <DashboardIcon /> },
     { segment: 'orders', title: 'Orders', icon: <ShoppingCartIcon /> },
     { segment: 'Profile', title: 'Profile', icon: <AccountBoxIcon /> },
     ...(isAdmin ? [
-      { segment: 'Product', title: 'Product', icon: <RedeemIcon /> },
-      { segment: 'category', title: 'Category', icon: <CategoryIcon /> },
+      { segment: 'Product', title: 'Products', icon: <RedeemIcon /> },
+      { segment: 'category', title: 'Categories', icon: <CategoryIcon /> },
       { segment: 'users', title: 'Users', icon: <AccountBoxIcon /> },
     ] : []),
   ];

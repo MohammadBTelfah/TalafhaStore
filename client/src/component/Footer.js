@@ -1,141 +1,79 @@
-import React from "react";
-import { Box, Container, Grid, IconButton, Typography, Tooltip } from "@mui/material";
-import { styled } from "@mui/system";
+import React, { useRef } from "react";
+import { Link } from "react-router-dom";
 import { FaFacebook, FaInstagram, FaLinkedin, FaGithub } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
+import { gsap, useGSAP } from "../motion/smooth";
+import { LanternMark } from "../theme/Logo";
+import "../styles/Footer.css";
 
-const forward = (p) => p !== "darkMode";
+const SOCIAL = [
+  { icon: <FaInstagram />, label: "Instagram", url: "https://www.instagram.com/M0_TF/" },
+  { icon: <FaFacebook />, label: "Facebook", url: "https://www.facebook.com/mohammed.telfah.35/" },
+  { icon: <FaXTwitter />, label: "X", url: "https://x.com/m7mdte" },
+  { icon: <FaLinkedin />, label: "LinkedIn", url: "https://www.linkedin.com/in/mohammed-telfah-3ba1a7261/" },
+  { icon: <FaGithub />, label: "GitHub", url: "https://github.com/MohammadBTelfah" },
+];
 
-const FooterContainer = styled(Box, { shouldForwardProp: forward })(({ theme, darkMode }) => ({
-  background: darkMode
-    ? "#0B0D19"  
-    : "linear-gradient(135deg, #71b7e6, #9b59b6)", 
-  padding: theme.spacing(4, 0),
-  color: "#fff",
-  boxShadow: darkMode ? "none" : "0px -4px 10px rgba(0, 0, 0, 0.1)",
-  borderTop: darkMode ? "1px solid rgba(255,255,255,.08)" : "none",
-}));
+const COLS = [
+  { title: "Shop", links: [{ label: "All products", to: "/products" }, { label: "Your cart", to: "/checkout" }, { label: "Order history", to: "/order-history" }] },
+  { title: "Qandeel", links: [{ label: "About us", to: "/about" }, { label: "Contact", to: "/contact" }, { label: "Your profile", to: "/profile" }] },
+];
 
-const SocialIcon = styled(IconButton, { shouldForwardProp: forward })(({ theme, darkMode }) => ({
-  color: "#fff",
-  margin: theme.spacing(0, 1),
-  width: 44,
-  height: 44,
-  borderRadius: "50%",
-  border: darkMode ? "1px solid rgba(255,255,255,.25)" : "1px solid rgba(255,255,255,.35)",
-  backgroundColor: darkMode ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.15)",
-  transition: "transform .25s ease, background-color .25s ease, box-shadow .25s ease",
-  "&:hover": {
-    transform: "translateY(-2px)",
-    backgroundColor: darkMode ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.22)",
-    boxShadow: "0 6px 14px rgba(0,0,0,.25)",
-  },
-}));
+export default function Footer() {
+  const root = useRef(null);
 
-const NavLink = styled(Typography, { shouldForwardProp: forward })(({ theme }) => ({
-  cursor: "pointer",
-  padding: theme.spacing(1, 2),
-  color: "#fff",
-  position: "relative",
-  textDecoration: "none",
-  userSelect: "none",
-  "&:after": {
-    content: '""',
-    position: "absolute",
-    width: 0,
-    height: 2,
-    bottom: 6,
-    left: "50%",
-    backgroundColor: "#fff",
-    transition: "width .25s ease, left .25s ease",
-    opacity: 0.9,
-  },
-  "&:hover:after": { width: "80%", left: "10%" },
-}));
-
-const Footer = ({ darkMode = false }) => {
-  const socialLinks = [
-    { icon: <FaFacebook size={20} />, label: "Facebook", url: "https://www.facebook.com/mohammed.telfah.35/" },
-    { icon: <FaXTwitter size={20} />, label: "X", url: "https://x.com/m7mdte" },
-    { icon: <FaInstagram size={20} />, label: "Instagram", url: "https://www.instagram.com/M0_TF/" },
-    { icon: <FaLinkedin size={20} />, label: "LinkedIn", url: "https://www.linkedin.com/in/mohammed-telfah-3ba1a7261/" },
-    { icon: <FaGithub size={20} />, label: "GitHub", url: "https://github.com/MohammadBTelfah" },
-  ];
-
-  const navLinks = [
-    { label: "Home", href: "/" },
-    { label: "About Us", href: "/about" }, 
-    { label: "Products", href: "/products" },
-    { label: "Contact Us", href: "/contact" },
-    { label: "Profile", href: "/profile" },
-  ];
-
-  const handleSmoothScroll = (e, href) => {
-    if (!href?.startsWith("#")) return;
-    e.preventDefault();
-    const id = href.slice(1);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.history.pushState({}, "", href);
-    }
-  };
+  // the giant wordmark rises letter by letter as the footer comes into view
+  useGSAP(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.from(".q-foot-big span", {
+      yPercent: 100,
+      opacity: 0,
+      stagger: 0.045,
+      duration: 0.9,
+      ease: "power4.out",
+      scrollTrigger: { trigger: ".q-foot-big", start: "top 95%" },
+    });
+  }, { scope: root });
 
   return (
-    <FooterContainer component="footer" darkMode={darkMode}>
-      <Container maxWidth="lg">
-        <Grid container spacing={4} direction="column" alignItems="center">
-          <Grid item>
-            <Box display="flex" flexWrap="wrap" justifyContent="center" gap={1.5}>
-              {socialLinks.map((s, i) => (
-                <Tooltip key={i} title={s.label} placement="top">
-                  <SocialIcon
-                    darkMode={darkMode}
-                    aria-label={s.label}
-                    component="a"
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {s.icon}
-                  </SocialIcon>
-                </Tooltip>
-              ))}
-            </Box>
-          </Grid>
+    <footer className="q-foot" ref={root}>
+      <div className="q-container">
+        <div className="q-foot-top">
+          <div className="q-foot-intro">
+            <LanternMark size={36} className="q-foot-mark" />
+            <p>Electronics, accessories and everyday finds, picked with care and delivered across Jordan.</p>
+          </div>
 
-          <Grid item>
-            <Box
-              display="flex"
-              flexWrap="wrap"
-              justifyContent="center"
-              gap={1}
-              sx={{ flexDirection: { xs: "column", sm: "row" }, alignItems: "center" }}
-            >
-              {navLinks.map((link, i) => (
-                <NavLink
-                  key={i}
-                  variant="body1"
-                  component="a"
-                  href={link.href}
-                  onClick={(e) => handleSmoothScroll(e, link.href)}
-                  sx={{ textAlign: { xs: "center", sm: "left" } }}
-                >
-                  {link.label}
-                </NavLink>
-              ))}
-            </Box>
-          </Grid>
+          {COLS.map((c) => (
+            <nav key={c.title} className="q-foot-col" aria-label={c.title}>
+              <h3>{c.title}</h3>
+              <ul>
+                {c.links.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}
+              </ul>
+            </nav>
+          ))}
 
-          <Grid item>
-            <Typography variant="body2" align="center" sx={{ opacity: 0.9 }}>
-              © {new Date().getFullYear()} Talafha. All rights reserved.
-            </Typography>
-          </Grid>
-        </Grid>
-      </Container>
-    </FooterContainer>
+          <div className="q-foot-col">
+            <h3>Follow</h3>
+            <ul className="q-foot-social">
+              {SOCIAL.map((s) => (
+                <li key={s.label}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label}>{s.icon}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className="q-foot-big" aria-hidden="true">
+          {"Qandeel".split("").map((ch, i) => <span key={i}>{ch}</span>)}
+        </p>
+
+        <div className="q-foot-bottom">
+          <span>© {new Date().getFullYear()} Qandeel. All rights reserved.</span>
+          <span>Prices in Jordanian dinars (JD).</span>
+        </div>
+      </div>
+    </footer>
   );
-};
-
-export default Footer;
+}

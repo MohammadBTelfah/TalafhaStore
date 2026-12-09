@@ -5,7 +5,7 @@ import { FaInstagram, FaGithub, FaFacebook, FaXTwitter } from "react-icons/fa6";
 
 const API_URL_CREATE = `${API_BASE}/api/contact/create`;
 
-export default function ContactUs({ darkMode }) {
+export default function ContactUs() {
   const [values, setValues] = useState({
     name: "", email: "", phone: "", subject: "", message: ""
   });
@@ -21,10 +21,10 @@ export default function ContactUs({ darkMode }) {
   };
 
   const socials = [
-    { name: "Instagram", icon: <FaInstagram />, href: SOCIAL_LINKS.instagram, desc: "Follow our latest photos and stories" },
-    { name: "GitHub", icon: <FaGithub />, href: SOCIAL_LINKS.github, desc: "Explore projects and repositories" },
-    { name: "Facebook", icon: <FaFacebook />,  href: SOCIAL_LINKS.facebook, desc: "Join our community and share your thoughts" },
-    { name: "X", icon: <FaXTwitter />, href: SOCIAL_LINKS.x, desc: "Tweet with us and follow quick updates" },
+    { name: "Instagram", icon: <FaInstagram />, href: SOCIAL_LINKS.instagram, desc: "Photos and new arrivals" },
+    { name: "GitHub", icon: <FaGithub />, href: SOCIAL_LINKS.github, desc: "The code behind this store" },
+    { name: "Facebook", icon: <FaFacebook />,  href: SOCIAL_LINKS.facebook, desc: "News and offers" },
+    { name: "X", icon: <FaXTwitter />, href: SOCIAL_LINKS.x, desc: "Quick updates" },
   ];
 
   const handleChange = (e) => {
@@ -84,88 +84,61 @@ export default function ContactUs({ darkMode }) {
     }
   };
 
+  const field = (id, label, props = {}) => (
+    <div className={`cu-field ${errors[id] ? "has-error" : ""}`}>
+      <label htmlFor={id}>{label}</label>
+      {props.as === "textarea" ? (
+        <textarea id={id} name={id} rows={6} value={values[id]} onChange={handleChange} aria-invalid={!!errors[id]}
+          aria-describedby={errors[id] ? `${id}-err` : undefined} placeholder={props.placeholder} maxLength={props.max} />
+      ) : (
+        <input id={id} name={id} type={props.type || "text"} value={values[id]} onChange={handleChange} aria-invalid={!!errors[id]}
+          aria-describedby={errors[id] ? `${id}-err` : undefined} placeholder={props.placeholder} maxLength={props.max}
+          autoComplete={props.auto} />
+      )}
+      {errors[id] && <p className="cu-error" id={`${id}-err`}>{errors[id]}</p>}
+    </div>
+  );
+
   return (
-    <main className={`cu-page ${darkMode ? "cu-dark" : ""}`}>
-      <div className="cu-container">
-        <header className="cu-header">
-          <h1>Contact Us</h1>
-          <nav className="cu-top-icons" aria-label="Social media">
-            {socials.map((s) => {
-              const slug = s.name.toLowerCase().replace(/\s+/g, "");
-              return (
-                <a
-                  key={s.name}
-                  href={s.href}
-                  className={`cu-top-icon icon-${slug} brand-${slug}`}
-                  aria-label={s.name}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {s.icon}
+    <main className="cu">
+      <div className="q-container cu-grid">
+        <section className="cu-intro">
+          <h1 className="q-display cu-title">Write to us.</h1>
+          <p className="q-lead">
+            Questions about an order, a product you'd like us to stock, or anything else. Send a message and we'll reply by email.
+          </p>
+          <ul className="cu-socials" aria-label="Qandeel on social media">
+            {socials.map((s) => (
+              <li key={s.name}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer">
+                  <span className="cu-social-icon" aria-hidden>{s.icon}</span>
+                  <span className="cu-social-name">{s.name}</span>
+                  <span className="cu-social-desc">{s.desc}</span>
                 </a>
-              );
-            })}
-          </nav>
-        </header>
-
-        <section className="cu-grid">
-          <div className="cu-cards">
-            {socials.map((s) => {
-              const slug = s.name.toLowerCase().replace(/\s+/g, "");
-              return (
-                <article className={`cu-card animated-border brand-${slug}`} key={s.name}>
-                  <div className={`cu-card-icon icon-${slug}`} aria-hidden="true">{s.icon}</div>
-                  <h3 className="cu-card-title">{s.name}</h3>
-                  <p className="cu-card-desc">{s.desc}</p>
-                  <a className="cu-card-link" href={s.href} target="_blank" rel="noopener noreferrer">
-                    {s.name === "Facebook" ? "Visit Page" : "Visit Account"}
-                  </a>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="cu-form-wrap">
-            <form className="cu-form animated-border" onSubmit={handleSubmit} noValidate>
-              {sent && <div className="cu-success">Your message has been sent successfully. We will get back to you soon.</div>}
-              {errors.form && <div className="cu-error" style={{ marginBottom: 10 }}>{errors.form}</div>}
-
-              <div className="cu-field">
-                <label htmlFor="name">Full Name</label>
-                <input id="name" name="name" value={values.name} onChange={handleChange} placeholder="Enter your name here" aria-invalid={!!errors.name}/>
-                {errors.name && <p className="cu-error">{errors.name}</p>}
-              </div>
-
-              <div className="cu-field">
-                <label htmlFor="email">Email</label>
-                <input id="email" name="email" type="email" value={values.email} onChange={handleChange} placeholder="example@mail.com" aria-invalid={!!errors.email}/>
-                {errors.email && <p className="cu-error">{errors.email}</p>}
-              </div>
-
-              <div className="cu-field">
-                <label htmlFor="phone">Phone Number (Optional)</label>
-                <input id="phone" name="phone" value={values.phone} onChange={handleChange} placeholder="05xxxxxxxx" aria-invalid={!!errors.phone}/>
-                {errors.phone && <p className="cu-error">{errors.phone}</p>}
-              </div>
-
-              <div className="cu-field">
-                <label htmlFor="subject">Subject</label>
-                <input id="subject" name="subject" value={values.subject} onChange={handleChange} placeholder="Message subject" aria-invalid={!!errors.subject}/>
-                {errors.subject && <p className="cu-error">{errors.subject}</p>}
-              </div>
-
-              <div className="cu-field">
-                <label htmlFor="message">Message</label>
-                <textarea id="message" name="message" rows={5} value={values.message} onChange={handleChange} placeholder="Type your message…" aria-invalid={!!errors.message}/>
-                {errors.message && <p className="cu-error">{errors.message}</p>}
-              </div>
-
-              <button type="submit" className="cu-btn" disabled={loading}>
-                {loading ? "Sending…" : "Send Message"}
-              </button>
-            </form>
-          </div>
+              </li>
+            ))}
+          </ul>
         </section>
+
+        <form className="cu-form" onSubmit={handleSubmit} noValidate>
+          <h2 className="cu-form-title">Send a message</h2>
+          {sent && <div className="cu-banner cu-banner--ok" role="status">Message sent. We'll get back to you soon.</div>}
+          {errors.form && <div className="cu-banner cu-banner--err" role="alert">{errors.form}</div>}
+
+          <div className="cu-row">
+            {field("name", "Full name", { placeholder: "Your name", max: 80, auto: "name" })}
+            {field("email", "Email", { type: "email", placeholder: "you@example.com", max: 120, auto: "email" })}
+          </div>
+          <div className="cu-row">
+            {field("phone", "Phone (optional)", { type: "tel", placeholder: "07X XXX XXXX", max: 20, auto: "tel" })}
+            {field("subject", "Subject", { placeholder: "What is it about?", max: 120 })}
+          </div>
+          {field("message", "Message", { as: "textarea", placeholder: "Write your message", max: 2000 })}
+
+          <button type="submit" className="q-btn q-btn--primary cu-submit" disabled={loading}>
+            {loading ? "Sending…" : "Send message"}
+          </button>
+        </form>
       </div>
     </main>
   );

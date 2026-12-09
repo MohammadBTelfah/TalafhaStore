@@ -21,38 +21,67 @@ const adminStatsRoutes = require('./Routes/adminStatsRoutes');
 const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
+const helmet = require('helmet');
+const { apiLimiter, mongoSanitize } = require('./middleware/security');
 
 const app = express();
 const PORT = process.env.PORT || 5002;
+const isProd = process.env.NODE_ENV === 'production';
 
 // ✅ لو عندك بروكسي (Nginx/Render) خلّي الإكسبريس يثق بالهيدر
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
 
-// ✅ CORS
+// ✅ Security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, ...)
+app.use(helmet({
+  // API serves JSON + images consumed cross-origin by the SPA; allow that.
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  // HSTS only makes sense over HTTPS (prod).
+  hsts: isProd ? undefined : false,
+}));
+
+// ✅ CORS — exact allowlist only. The old /\.vercel\.app$/ wildcard let ANY
+// attacker-controlled *.vercel.app site make credentialed requests.
+const allowedOrigins = [
+  'http://localhost:3000',
+  'https://talafha-store.vercel.app',
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
 app.use(cors({
-  origin: [
-    'http://localhost:3000',
-    /\.vercel\.app$/,
-    'https://talafha-store.vercel.app'
-  ],
+  origin(origin, cb) {
+    // allow same-origin / server-to-server / curl (no Origin header)
+    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(new Error('Not allowed by CORS'));
+  },
   credentials: true,
   methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
   allowedHeaders: ['Content-Type','Authorization']
 }));
 
-// ✅ Session (لـ passport)
+// ✅ Session (لـ passport) — hardened cookie
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isProd,
+    maxAge: 24 * 60 * 60 * 1000,
+  },
 }));
 
 app.use(passport.initialize());
 app.use(passport.session());
 
-// ✅ Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// ✅ Middleware — body parsers with size limits (DoS guard) + NoSQL sanitizer
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(mongoSanitize);
+
+// ✅ Global rate limiter for the whole API
+app.use('/api', apiLimiter);
 
 // ✅ تجهيز مجلد الرفع بمسار مطلق + إنشاؤه إن لم يكن موجود
 const UPLOADS_DIR = path.join(process.cwd(), 'uploads');
@@ -75,6 +104,19 @@ app.use('/api/cart', CartRoutes);
 app.use('/api/orders', OrderRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/admin/stats', adminStatsRoutes);
+
+// ✅ 404 for unknown routes
+app.use((req, res) => res.status(404).json({ message: 'Not found' }));
+
+// ✅ Central error handler — never leak stack traces / internals to clients
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err && err.message === 'Not allowed by CORS') {
+    return res.status(403).json({ message: 'Origin not allowed' });
+  }
+  console.error('Unhandled error:', err);
+  res.status(err.status || 500).json({ message: 'Internal server error' });
+});
 
 // ✅ MongoDB
 mongoose.connect(process.env.MONGO_URI).then(() => {

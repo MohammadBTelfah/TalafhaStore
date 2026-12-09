@@ -1,178 +1,67 @@
 import { API_BASE } from "../config";
-import React, { useState, useEffect } from 'react';
-import {
-  Container,
-  TextField,
-  Typography,
-  Button,
-  Paper,
-  Snackbar,
-  Alert,
-  InputAdornment,
-  IconButton
-} from '@mui/material';
-import { Visibility, VisibilityOff } from '@mui/icons-material';
-import LockResetIcon from '@mui/icons-material/LockReset';
-import { useSearchParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
+import axios from "axios";
+import AuthShell, { AuthField, AuthBanner } from "../theme/AuthShell";
 
-// ✅ قاعدة الـ API (env في المحلي/Vercel) مع fallback للإنتاج
-
+const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 export default function ResetPassword() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const token = searchParams.get("token");
 
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' });
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [errors, setErrors] = useState({});
+  const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-
-  // ✅ تحقق من صلاحية التوكن قبل عرض الصفحة
+  // a missing or expired link goes back to the request form
   useEffect(() => {
-    const checkToken = async () => {
-      if (!token) {
-        navigate('/forgot-password');
-        return;
-      }
-
-      try {
-        const res = await axios.post(`${API_BASE}/api/users/verify-reset-token`, { token });
-        if (!res.data.valid) {
-          navigate('/forgot-password');
-        }
-      } catch {
-        navigate('/forgot-password');
-      }
-    };
-
-    checkToken();
+    if (!token) { navigate("/forgot-password"); return; }
+    axios.post(`${API_BASE}/api/users/verify-reset-token`, { token })
+      .then((res) => { if (!res.data.valid) navigate("/forgot-password"); })
+      .catch(() => navigate("/forgot-password"));
   }, [token, navigate]);
 
   const handleReset = async (e) => {
     e.preventDefault();
-
-    if (!passwordRegex.test(newPassword)) {
-      return setSnackbar({
-        open: true,
-        message: 'Password must be at least 8 characters and include uppercase, lowercase, and a number.',
-        severity: 'warning'
-      });
-    }
-
-    if (newPassword !== confirmPassword) {
-      return setSnackbar({ open: true, message: "Passwords do not match", severity: "warning" });
-    }
+    const errs = {};
+    if (!PASSWORD_RE.test(newPassword)) errs.newPassword = "Use 8+ characters with an uppercase letter, a lowercase letter and a number.";
+    if (newPassword !== confirmPassword) errs.confirmPassword = "Passwords don't match.";
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
 
     try {
       setLoading(true);
-      const res = await axios.post(`${API_BASE}/api/users/reset-password`, {
-        token,
-        newPassword
-      });
-      setSnackbar({ open: true, message: res.data.message, severity: 'success' });
-      setTimeout(() => {
-        navigate('/login');
-      }, 2500);
+      const res = await axios.post(`${API_BASE}/api/users/reset-password`, { token, newPassword });
+      setResult({ ok: true, text: res.data.message || "Password changed. Taking you to log in…" });
+      setTimeout(() => navigate("/login"), 2200);
     } catch (err) {
-      setSnackbar({
-        open: true,
-        message: err.response?.data?.message || 'Failed to reset password.',
-        severity: 'error'
-      });
+      setResult({ ok: false, text: err.response?.data?.message || "We couldn't change your password. Request a new link and try again." });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Container maxWidth="sm" sx={{ mt: 10 }}>
-      <Paper elevation={4} sx={{ p: 4, borderRadius: 4 }}>
-        <Typography variant="h4" fontWeight="bold" gutterBottom>
-          Reset Password
-        </Typography>
-        <Typography variant="body1" mb={3} color="text.secondary">
-          Enter your new password below.
-        </Typography>
-
-        <form onSubmit={handleReset}>
-          <TextField
-            fullWidth
-            label="New Password"
-            type={showPassword ? 'text' : 'password'}
-            variant="outlined"
-            required
-            sx={{ mb: 2 }}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              )
-            }}
-          />
-
-          <TextField
-            fullWidth
-            label="Confirm Password"
-            type={showPassword ? 'text' : 'password'}
-            variant="outlined"
-            required
-            sx={{ mb: 3 }}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              )
-            }}
-          />
-
-          <Button
-            fullWidth
-            variant="contained"
-            color="primary"
-            type="submit"
-            endIcon={<LockResetIcon />}
-            disabled={loading || !token}
-          >
-            {loading ? 'Resetting...' : 'Reset Password'}
-          </Button>
-        </form>
-      </Paper>
-
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={6000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-      >
-        <Alert
-          onClose={() => setSnackbar({ ...snackbar, open: false })}
-          severity={snackbar.severity}
-          sx={{
-            width: '100%',
-            fontSize: '1.1rem',
-            py: 2,
-            px: 3,
-            borderRadius: 2
-          }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Container>
+    <AuthShell
+      title="Choose a new password"
+      lead="Pick something you haven't used here before."
+      aside="A fresh key for the same door."
+      footer={<Link className="qa-link" to="/login">Back to log in</Link>}
+    >
+      <form className="qa-form" onSubmit={handleReset} noValidate>
+        {result && <AuthBanner variant={result.ok ? "ok" : "err"}>{result.text}</AuthBanner>}
+        <AuthField label="New password" name="newPassword" toggle value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+          error={errors.newPassword} placeholder="8+ characters" autoComplete="new-password" maxLength={128} required />
+        <AuthField label="Confirm new password" name="confirmPassword" toggle value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+          error={errors.confirmPassword} placeholder="Type it again" autoComplete="new-password" maxLength={128} required />
+        <button type="submit" className="q-btn q-btn--primary qa-submit" disabled={loading || !token}>
+          {loading ? "Saving…" : "Save new password"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

@@ -7,7 +7,6 @@
   --m-slow: 650ms;
 }
 
-html { scroll-behavior: smooth; }
 
 /* ---------- Reveal on scroll (uses `translate`, so existing hover `transform`s keep working) ---------- */
 .m-reveal {
@@ -18,16 +17,6 @@ html { scroll-behavior: smooth; }
     translate var(--m-slow) var(--m-ease) var(--m-delay, 0ms);
 }
 .m-reveal.m-in { opacity: 1; translate: 0 0; }
-
-/* ---------- Navbar: soft shadow + blur once the page scrolls ---------- */
-header.MuiAppBar-root {
-  transition: box-shadow var(--m-med) var(--m-ease), backdrop-filter var(--m-med) var(--m-ease);
-}
-body.m-scrolled header.MuiAppBar-root {
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-}
 
 /* ---------- Buttons: lift on hover, press on click ---------- */
 button, .btn, .cu-btn, .MuiButton-root {

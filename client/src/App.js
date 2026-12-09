@@ -3,8 +3,11 @@ import "./App.css";
 import { BrowserRouter, Route, Routes, useLocation, useOutlet } from "react-router-dom";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { PageFade, SiteMotion } from "./motion/motion";
+import { SmoothScroll } from "./motion/smooth";
+import "./theme/tokens.css";
+import { makeQandeelTheme } from "./theme/muiTheme";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { ThemeProvider, createTheme, CssBaseline } from "@mui/material";
+import { ThemeProvider, CssBaseline } from "@mui/material";
 
 import RegistrationForm from "./component/Register";
 import LoginForm from "./component/Login";
@@ -22,18 +25,11 @@ import ProfilePage from "./component/ProfilePage";
 import ProductsPage from "./component/proudcts";
 import Checkout from "./component/checkout";
 import OrderHistory from "./component/orderHistory";
-function AppBackground({ darkMode }) {
-  const location = useLocation();
+/* Colors live in theme/tokens.css; this only flips light/dark on <html> */
+function ThemeSync({ darkMode }) {
   useEffect(() => {
-    if (location.pathname.startsWith("/dashboard")) return;
-
-    const lightGrad = "linear-gradient(135deg, #71b7e6, #9b59b6)";
-    document.body.style.background = darkMode ? "#0e1020" : lightGrad;
-    document.body.style.backgroundAttachment = "fixed";
-    document.body.style.backgroundSize = "160% 160%";
-    document.body.style.transition = "background 250ms ease";
-  }, [darkMode, location.pathname]);
-
+    document.documentElement.dataset.theme = darkMode ? "dark" : "light";
+  }, [darkMode]);
   return null;
 }
 
@@ -60,43 +56,21 @@ function LayoutWithChrome({ darkMode, toggleDarkMode }) {
 }
 
 function App() {
-  const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem("darkMode");
-    return saved ? JSON.parse(saved) : true;
-  });
+  // light is the default; the choice is remembered
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("q-theme") === "dark");
   const toggleDarkMode = () => setDarkMode((v) => !v);
 
   useEffect(() => {
-    localStorage.setItem("darkMode", JSON.stringify(darkMode));
+    localStorage.setItem("q-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
-  const theme = useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode: darkMode ? "dark" : "light",
-          primary: { main: "#71b7e6" },
-          secondary: { main: "#9b59b6" },
-          background: darkMode
-            ? { default: "#0e1020", paper: "#121528" }
-            : { default: "#f5f7fb", paper: "#ffffff" },
-        },
-        shape: { borderRadius: 12 },
-        components: {
-          MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
-        },
-        typography: {
-          fontFamily:
-            'system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,"Noto Kufi Arabic","Cairo",sans-serif',
-        },
-      }),
-    [darkMode]
-  );
+  const theme = useMemo(() => makeQandeelTheme(darkMode), [darkMode]);
 
   return (
     <GoogleOAuthProvider clientId="1084671829453-fa427391f1jfk5fmr07mv57eclobfhfc.apps.googleusercontent.com">
       <BrowserRouter>
-        <AppBackground darkMode={darkMode} />
+        <ThemeSync darkMode={darkMode} />
+        <SmoothScroll />
         <SiteMotion />
 
         <MotionConfig reducedMotion="user">

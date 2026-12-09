@@ -2,17 +2,19 @@ import { API_BASE } from "../config";
 // OrderHistory.jsx (deep-unwrap fix + fixed table columns)
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 import "../styles/OrderHistory.css";
+import { imageUrl } from "../theme/toast";
 
 
 export default function OrderHistory({
-  darkMode = true,
   token = localStorage.getItem("token") || "",
   authHeader = token ? { Authorization: `Bearer ${token}` } : {},
 }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState({}); // {orderId: bool}
+  const [loadError, setLoadError] = useState("");
 
   const toggle = (id) => setExpanded((s) => ({ ...s, [id]: !s[id] }));
 
@@ -127,7 +129,7 @@ export default function OrderHistory({
       setOrders(normalized);
     } catch (e) {
       console.error(e?.response?.data || e);
-      alert("Couldn't load your orders.");
+      setLoadError("We couldn't load your orders. Check your connection and refresh the page.");
     } finally {
       setLoading(false);
     }
@@ -151,17 +153,18 @@ export default function OrderHistory({
   }, [orders]);
 
   return (
-    <div className={`au-page au-orders ${darkMode ? "au-dark" : ""}`}>
+    <div className="au-page au-orders">
       <div className="au-container">
         <div className="orders-header">
-          <h1 className="title">Order History</h1>
+          <h1 className="title">My orders</h1>
           <div className="chips">
-            <span className="chip">All: {counts.total}</span>
-            <span className="chip">Pending: {counts.pending}</span>
-            <span className="chip">Delivered: {counts.delivered}</span>
+            <span className="chip">{counts.total} total</span>
+            <span className="chip chip--pending">{counts.pending} in progress</span>
+            <span className="chip chip--done">{counts.delivered} delivered</span>
           </div>
         </div>
 
+        {loadError && <div className="orders-error" role="alert">{loadError}</div>}
         {loading ? (
           <div className="au-skeleton-list">
             <div className="au-skeleton" />
@@ -172,8 +175,9 @@ export default function OrderHistory({
           <div className="au-empty-card au-card">
             <div className="empty-title">No orders yet</div>
             <div className="empty-sub">
-              When you place an order, it will show up here.
+              When you place an order, it will show up here with its status.
             </div>
+            <Link to="/products" className="q-btn q-btn--primary">Browse the shop</Link>
           </div>
         ) : (
           <div className="orders-list">
@@ -196,7 +200,11 @@ export default function OrderHistory({
                       ) : null}
                     </div>
                     <div className="row2 muted">
-                      {niceDate(o.createdAt || o.date)}
+                      <span>{niceDate(o.createdAt || o.date)}</span>
+                      <span>{o.items.reduce((n, it) => n + it.qty, 0)} items</span>
+                    </div>
+                    <div className="order-thumbs" aria-hidden>
+                      {o.items.slice(0, 4).map((it) => (it.prodImage ? <img key={it.id} src={imageUrl(it.prodImage)} alt="" /> : <span key={it.id} className="img-ph" />))}
                     </div>
                   </div>
                   <div className="right">
@@ -206,9 +214,10 @@ export default function OrderHistory({
                     </div>
                     <button
                       className="au-btn ghost"
+                      aria-expanded={!!expanded[o._id || o._idx]}
                       onClick={() => toggle(o._id || o._idx)}
                     >
-                      {expanded[o._id || o._idx] ? "Hide Items" : "View Items"}
+                      {expanded[o._id || o._idx] ? "Hide items" : "View items"}
                     </button>
                   </div>
                 </div>
@@ -233,7 +242,7 @@ export default function OrderHistory({
                         <th className="t-center">Qty</th>
                         <th className="t-right">Price</th>
                         <th className="t-right">Discount</th>
-                        <th className="t-right">Line Total</th>
+                        <th className="t-right">Line total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -242,8 +251,8 @@ export default function OrderHistory({
                           <td className="t-product">
                             {prod.prodImage ? (
                              <img
-                                src={`${API_BASE}/uploads/${prod.prodImage}`}
-                                alt="prod"
+                                src={imageUrl(prod.prodImage)}
+                                alt=""
                                 width="40"
                                 style={{ borderRadius: "6px" }}
                               />
@@ -275,7 +284,7 @@ export default function OrderHistory({
 
                   <div className="order-summary">
                     <div className="row">
-                      <span>Items Subtotal</span>
+                      <span>Items subtotal</span>
                       <span>{formatPrice(o.itemsSubtotal)} JOD</span>
                     </div>
                     <div className="row">

@@ -22,15 +22,10 @@ export function PageFade({ children, className, style }) {
 }
 
 /* Elements revealed on scroll, on every page.
-   Home has its own reveal system, so it is not listed here. */
+   Home, About and Contact animate with GSAP, so they are not listed here. */
 const REVEAL_SELECTORS = [
-  // checkout / order history / about (shared "au-" styles)
-  ".au-card", ".au-summary", ".au-stat", ".au-quote", ".au-values > *", ".au-steps > *",
-  ".oh-card", ".order-card",
-  // contact
-  ".cu-header", ".cu-cards > *", ".cu-form-wrap",
-  // profile
-  ".au-profile .card.left", ".au-profile .card.right",
+  // order history + profile
+  ".au-orders .order-card", ".au-profile .card.left", ".au-profile .card.right",
   // admin dashboard (MUI cards & papers inside the content area)
   "[data-m-admin] .MuiCard-root", "[data-m-admin] .MuiPaper-outlined", "[data-m-admin] .MuiTableContainer-root",
 ].join(",");
@@ -38,10 +33,6 @@ const REVEAL_SELECTORS = [
 /* Scroll-to-top on navigation + reveal-on-scroll + navbar scroll state */
 export function useSiteMotion() {
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => document.body.classList.toggle("m-scrolled", window.scrollY > 8);

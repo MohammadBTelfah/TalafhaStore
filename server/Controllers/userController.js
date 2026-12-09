@@ -84,14 +84,17 @@ if (req.file?.buffer) {
     if (emailConfigured) {
       await sendEmail({
         to: user.email,
-        subject: 'Verify your email - TalafhaStore',
+        subject: 'Verify your email - Qandeel',
         html,
       });
     }
 
     // ✅ الرد
     res.status(201).json({
-      message: 'User registered successfully. Please check your email to verify your account.',
+      message: emailConfigured
+        ? 'Account created. Check your email to verify it, then log in.'
+        : 'Account created. You can log in now.',
+      verified: user.verified,
       user: {
         id: user._id,
         username: user.username,
@@ -112,10 +115,10 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // ✅ البحث عن المستخدم
+    // ✅ البحث عن المستخدم — رسالة موحّدة لمنع تعداد المستخدمين (user enumeration)
     const user = await User.findOne({ email });
     if (!user)
-      return res.status(400).json({ message: "User not found" });
+      return res.status(400).json({ message: "Invalid email or password" });
 
     // ✅ تحقق إذا الحساب مفعل
     if (!user.verified) {
@@ -125,7 +128,7 @@ exports.login = async (req, res) => {
     // ✅ تحقق من كلمة المرور
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch)
-      return res.status(400).json({ message: "Invalid credentials" });
+      return res.status(400).json({ message: "Invalid email or password" });
 
     // ✅ إنشاء التوكن وفيه الدور
     const token = jwt.sign(
@@ -199,6 +202,8 @@ if (req.file?.buffer) {
     delete safeUser.password;
 
     if (safeUser.profileImage && !String(safeUser.profileImage).startsWith("http")) {
+      const host = req.get("host");
+      const protocol = req.protocol;
       safeUser.profileImage = `${protocol}://${host}/uploads/${String(safeUser.profileImage).replace(/\\/g, "/")}`;
     }
 
@@ -299,7 +304,7 @@ exports.requestPasswordReset = async (req, res) => {
 
     await sendEmail({
       to: user.email,
-      subject: "Password Reset - TalafhaStore",
+      subject: "Reset your password - Qandeel",
       html: message,
     });
 
@@ -375,7 +380,7 @@ exports.verifyResetToken = async (req, res) => {
 
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await User.find().select("-password"); // إخفاء كلمة السر
+    const users = await User.find().select("-password -resetToken -resetTokenExpiry -verifyToken"); // إخفاء البيانات الحساسة
     res.status(200).json(users);
   } catch (err) {
     res.status(500).json({ message: "Error fetching users", error: err.message });
@@ -540,7 +545,6 @@ exports.checkUsername = async (req, res) => {
     const user = await User.findOne({ username: username.trim() });
     res.json({ available: !user }); // موجود = false
   } catch (err) {
-    console.log(error)
     console.error('Username check error:', err.message);
     res.status(500).json({ available: false });
   }
@@ -549,6 +553,11 @@ exports.updateAnyUserByAdmin = async (req, res) => {
   try {
     const userId = req.params.id;
     const { username, email, fullName, phone, role } = req.body;
+
+    // ✅ امنع قيم الدور غير الصالحة (role tampering)
+    if (role !== undefined && !['user', 'admin'].includes(role)) {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
 
     const updateData = {
       username,
@@ -564,7 +573,10 @@ exports.updateAnyUserByAdmin = async (req, res) => {
 }
 
 
-    const updatedUser = await User.findByIdAndUpdate(userId, updateData, { new: true });
+    const updatedUser = await User.findByIdAndUpdate(userId, updateData, {
+      new: true,
+      runValidators: true,
+    }).select('-password -resetToken -resetTokenExpiry -verifyToken');
 
     if (!updatedUser) {
       return res.status(404).json({ message: 'User not found' });

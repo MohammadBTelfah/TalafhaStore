@@ -1,0 +1,68 @@
+.q-foot {
+  margin-top: 0;
+  background: var(--q-text);
+  color: var(--q-bg);
+  padding: 72px 0 28px;
+  overflow: hidden;
+}
+html[data-theme="dark"] .q-foot { background: #120C08; color: var(--q-text); border-top: 1px solid var(--q-line); }
+
+.q-foot-top {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 40px;
+}
+.q-foot-intro p { margin: 16px 0 0; max-width: 34ch; opacity: 0.75; font-size: 16px; }
+.q-foot-mark { color: currentColor; }
+.q-foot-mark .q-lantern-window { filter: drop-shadow(0 0 8px var(--q-glow)); }
+
+.q-foot-col h3 { margin: 0 0 14px; font-family: var(--q-display); font-size: 17px; font-weight: 600; opacity: 0.6; }
+.q-foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.q-foot-col a { color: inherit; text-decoration: none; font-weight: 600; opacity: 0.92; transition: color 0.2s var(--q-ease); }
+.q-foot-col a:hover { color: var(--q-secondary); }
+
+.q-foot-social { grid-auto-flow: column; justify-content: start; gap: 8px !important; }
+.q-foot-social a {
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-size: 17px;
+}
+.q-foot-social a:hover { background: var(--q-primary); border-color: var(--q-primary); color: #FFF8F1; }
+
+/* the wordmark is the footer's one loud element */
+.q-foot-big {
+  margin: 56px 0 0;
+  font-family: var(--q-display);
+  font-weight: 800;
+  font-size: clamp(80px, 21vw, 300px);
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  font-variation-settings: "wdth" 85;
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  color: var(--q-secondary);
+}
+.q-foot-big span { display: inline-block; }
+
+.q-foot-bottom {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  font-size: 14px;
+  opacity: 0.65;
+}
+
+@media (max-width: 860px) {
+  .q-foot-top { grid-template-columns: 1fr 1fr; }
+  .q-foot-intro { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .q-foot-top { grid-template-columns: 1fr; gap: 28px; }
+}

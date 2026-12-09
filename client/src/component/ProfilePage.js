@@ -1,6 +1,7 @@
 import { API_BASE } from "../config";
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { FiEdit2, FiCheck, FiEye, FiEyeOff, FiX, FiCamera } from "react-icons/fi";
 import "../styles/ProfilePage.css";
 
 
@@ -45,10 +46,10 @@ function Field({
             type="button"
             className={`icon-pencil ${editable ? "active" : ""}`}
             onClick={toggleEditable}
-            title={editable ? "Lock" : "Edit"}
-            aria-label="Toggle edit"
+            title={editable ? "Done editing" : "Edit"}
+            aria-label={editable ? `Done editing ${label}` : `Edit ${label}`}
           >
-            ✎
+            {editable ? <FiCheck aria-hidden /> : <FiEdit2 aria-hidden />}
           </button>
         )}
       </div>
@@ -57,7 +58,7 @@ function Field({
 }
 
 
-export default function ProfilePage({ darkMode = false }) {
+export default function ProfilePage() {
     
   const [loading, setLoading]   = useState(true);
   const [saving, setSaving]     = useState(false);
@@ -198,19 +199,19 @@ export default function ProfilePage({ darkMode = false }) {
 
 
 
-const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
+const pageClass = "au-page au-profile";
 
   return (
     <div className={pageClass}>
       <div className="au-container">
         <header className="au-header">
-          <h1>Profile</h1>
+          <h1>Your profile</h1>
           <div className="au-actions">
             <button type="button" className="btn ghost" onClick={() => setPwOpen(true)}>
-              Change Password
+              Change password
             </button>
             <button type="button" className="btn primary" onClick={saveAll} disabled={saving || loading}>
-              {saving ? "Saving..." : "Save Changes"}
+              {saving ? "Saving…" : "Save changes"}
             </button>
           </div>
         </header>
@@ -219,30 +220,30 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
         {success && <div className="alert success">{success}</div>}
 
         {loading ? (
-          <div className="loader">Loading...</div>
+          <div className="loader" role="status">Loading your profile…</div>
         ) : (
           <div className="au-grid">
             <section className="card left">
               <div className="chips">
-                <span className="chip">
+                <span className={`chip ${profile.verified ? "is-ok" : "is-warn"}`}>
                   <span className="dot" />
-                  {profile.verified ? "Verified" : "Not Verified"}
+                  {profile.verified ? "Verified email" : "Email not verified"}
                 </span>
               </div>
 
               <div className="avatar-wrap">
-                <div className="avatar" onClick={onAvatarClick} title="Change photo">
+                <button type="button" className="avatar" onClick={onAvatarClick} aria-label="Change profile photo">
                   {imagePreview ? (
                     <img
                       src={imagePreview}
-                      alt="Profile"
+                      alt=""
                       onError={(e) => { e.currentTarget.src = ""; }}
                     />
                   ) : (
-                    <div className="avatar-placeholder">+</div>
+                    <div className="avatar-placeholder">{(profile.fullName || profile.username || "?").trim().charAt(0).toUpperCase()}</div>
                   )}
-                  <div className="avatar-badge">Edit</div>
-                </div>
+                  <span className="avatar-badge"><FiCamera aria-hidden /> Change</span>
+                </button>
                 <input
                   type="file"
                   accept="image/*"
@@ -251,9 +252,13 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
                   style={{ display: "none" }}
                 />
               </div>
+              <p className="who-name">{profile.fullName || profile.username}</p>
+              <p className="who-sub">@{profile.username}</p>
             </section>
 
             <section className="card right">
+              <h2 className="card-title">Account details</h2>
+              <p className="card-sub">Tap the pencil next to a field to edit it, then save your changes.</p>
               <div className="fields">
                 <Field
                   label="Username" name="username"
@@ -270,7 +275,7 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
                   placeholder="email@example.com" autoComplete="email"
                 />
                 <Field
-                  label="Full Name" name="fullName"
+                  label="Full name" name="fullName"
                   value={profile.fullName} onChange={onFieldChange}
                   editable={canEdit.fullName}
                   toggleEditable={() => setCanEdit(s => ({ ...s, fullName: !s.fullName }))}
@@ -283,12 +288,6 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
                   toggleEditable={() => setCanEdit(s => ({ ...s, phone: !s.phone }))}
                   placeholder="+962 7x xxx xxxx" autoComplete="tel"
                 />
-                <Field
-                  label="Verified" name="verified"
-                  value={profile.verified ? "Yes" : "No"}
-                  onChange={() => {}} editable={false} toggleEditable={() => {}}
-                  disabled
-                />
               </div>
             </section>
           </div>
@@ -297,14 +296,14 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
 
       {pwOpen && (
         <div className="modal-backdrop" onClick={() => setPwOpen(false)}>
-          <div className="modal card" onClick={(e) => e.stopPropagation()}>
+          <div className="modal card" role="dialog" aria-modal="true" aria-label="Change password" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Change Password</h2>
-              <button className="icon-btn" onClick={() => setPwOpen(false)} aria-label="Close">×</button>
+              <h2>Change password</h2>
+              <button type="button" className="icon-btn" onClick={() => setPwOpen(false)} aria-label="Close"><FiX aria-hidden /></button>
             </div>
             <form onSubmit={submitPw} className="modal-body">
               <label className="field">
-                <span>Current Password</span>
+                <span>Current password</span>
                 <div className="pw">
                   <input
                     type={pwVisible.current ? "text" : "password"}
@@ -315,14 +314,15 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
                     placeholder="••••••••"
                   />
                   <button type="button" className="eye"
+                          aria-label={pwVisible.current ? "Hide password" : "Show password"}
                           onClick={() => setPwVisible(v => ({ ...v, current: !v.current }))}>
-                    {pwVisible.current ? "🙈" : "👁️"}
+                    {pwVisible.current ? <FiEyeOff aria-hidden /> : <FiEye aria-hidden />}
                   </button>
                 </div>
               </label>
 
               <label className="field">
-                <span>New Password</span>
+                <span>New password</span>
                 <div className="pw">
                   <input
                     type={pwVisible.next ? "text" : "password"}
@@ -333,14 +333,15 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
                     placeholder="At least 8 characters"
                   />
                   <button type="button" className="eye"
+                          aria-label={pwVisible.next ? "Hide password" : "Show password"}
                           onClick={() => setPwVisible(v => ({ ...v, next: !v.next }))}>
-                    {pwVisible.next ? "🙈" : "👁️"}
+                    {pwVisible.next ? <FiEyeOff aria-hidden /> : <FiEye aria-hidden />}
                   </button>
                 </div>
               </label>
 
               <label className="field">
-                <span>Confirm New Password</span>
+                <span>Confirm new password</span>
                 <div className="pw">
                   <input
                     type={pwVisible.confirm ? "text" : "password"}
@@ -351,8 +352,9 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
                     placeholder="Repeat password"
                   />
                   <button type="button" className="eye"
+                          aria-label={pwVisible.confirm ? "Hide password" : "Show password"}
                           onClick={() => setPwVisible(v => ({ ...v, confirm: !v.confirm }))}>
-                    {pwVisible.confirm ? "🙈" : "👁️"}
+                    {pwVisible.confirm ? <FiEyeOff aria-hidden /> : <FiEye aria-hidden />}
                   </button>
                 </div>
               </label>
@@ -360,7 +362,7 @@ const pageClass = `au-page au-profile${darkMode ? " au-dark" : ""}`;
               <div className="btns-row">
                 <button type="button" className="btn ghost" onClick={() => setPwOpen(false)}>Cancel</button>
                 <button type="submit" className="btn primary" disabled={pwSaving}>
-                  {pwSaving ? "Updating..." : "Update Password"}
+                  {pwSaving ? "Saving…" : "Save new password"}
                 </button>
               </div>
             </form>

@@ -1,97 +1,48 @@
 import { API_BASE } from "../config";
 import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-
-
+import AuthShell, { AuthBanner } from "../theme/AuthShell";
 
 export default function VerifyEmail() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState("loading"); // loading | success | error
-  const [message, setMessage] = useState("Verifying your email...");
+  const [message, setMessage] = useState("Checking your link…");
 
   useEffect(() => {
     let cancelled = false;
+    let timer;
+    const token = new URLSearchParams(window.location.search).get("token");
 
-    const run = async () => {
-      const token = new URLSearchParams(window.location.search).get("token");
-
-      if (!token) {
-        setStatus("error");
-        setMessage("Missing token. Please use the link from your email.");
-        setTimeout(() => (window.location.href = "/login"), 3000);
-        return;
-      }
-
-      try {
-        const { data } = await axios.get(`${API_BASE}/api/users/verify-email`, {
-          params: { token },       // يضيف ?token=...
-          // withCredentials: true, // فعّلها فقط إذا سيرفرك يعتمد كوكيز
-        });
-
-        if (cancelled) return;
-        setStatus("success");
-        setMessage(data?.message || "Email verified successfully.");
-        setTimeout(() => (window.location.href = "/login"), 3000);
-      } catch (err) {
-        if (cancelled) return;
-        const msg =
-          err?.response?.data?.message ||
-          err?.message ||
-          "Something went wrong.";
-        setStatus("error");
-        setMessage(msg);
-        setTimeout(() => (window.location.href = "/login"), 3000);
-      }
+    const finish = (ok, text) => {
+      if (cancelled) return;
+      setStatus(ok ? "success" : "error");
+      setMessage(text);
+      if (ok) timer = setTimeout(() => navigate("/login"), 3000);
     };
 
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    if (!token) {
+      finish(false, "This link is missing its token. Open the link from your email again.");
+    } else {
+      axios.get(`${API_BASE}/api/users/verify-email`, { params: { token } })
+        .then(({ data }) => finish(true, data?.message || "Your email is verified."))
+        .catch((err) => finish(false, err?.response?.data?.message || "This link is invalid or has expired."));
+    }
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [navigate]);
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h2>Email Verification</h2>
-        <div
-          style={{
-            ...styles.alert,
-            backgroundColor: status === "success" ? "#d4edda" : "#f8d7da",
-            color: status === "success" ? "#155724" : "#721c24",
-            borderColor: status === "success" ? "#c3e6cb" : "#f5c6cb",
-          }}
-        >
-          {message}
-        </div>
-        <p style={{ marginTop: "1rem", fontSize: 14, color: "#666" }}>
-          You will be redirected shortly...
-        </p>
-      </div>
-    </div>
+    <AuthShell
+      title="Verify your email"
+      lead={status === "success" ? "All set. We'll take you to log in." : "One quick step before your first order."}
+      aside="Almost home."
+      footer={<Link className="qa-link" to="/login">Go to log in</Link>}
+    >
+      {status === "loading" ? (
+        <div className="qa-status" role="status"><span className="qa-spinner" aria-hidden /> {message}</div>
+      ) : (
+        <AuthBanner variant={status === "success" ? "ok" : "err"}>{message}</AuthBanner>
+      )}
+    </AuthShell>
   );
 }
-
-const styles = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "#0B0D19",
-    padding: 16,
-  },
-  card: {
-    background: "white",
-    padding: "2rem",
-    borderRadius: 12,
-    boxShadow: "0 8px 24px rgba(0,0,0,0.2)",
-    textAlign: "center",
-    width: "90%",
-    maxWidth: 420,
-  },
-  alert: {
-    padding: "1rem",
-    borderRadius: 8,
-    border: "1px solid",
-  },
-};

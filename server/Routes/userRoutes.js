@@ -5,21 +5,27 @@ const multer = require('multer');
 const userController = require('../Controllers/userController');
 const auth = require('../middleware/authMiddleware');
 const AdminAuth = require('../middleware/adminAuth');
+const { authLimiter, emailLimiter } = require('../middleware/security');
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 // إعدادات رفع الصور
 const storage = multer.memoryStorage();
-const upload = multer({ storage });
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 }, // 5MB
+  fileFilter: (_req, file, cb) =>
+    cb(null, /^image\/(jpe?g|png|webp|gif)$/.test(file.mimetype)),
+});
 
 
 /* ========== ✅ Auth Routes ========== */
-router.post('/register', upload.single('profileImage'), userController.register);
-router.post('/login', userController.login);
+router.post('/register', authLimiter, upload.single('profileImage'), userController.register);
+router.post('/login', authLimiter, userController.login);
 router.get('/profile', auth , userController.getUserProfile);
 router.put('/update-profile', auth, upload.single('profileImage'), userController.updateUserProfile);
 router.post('/change-password', auth, userController.changePassword);
-router.delete('/delete/:id', auth, userController.deleteUser);
-router.post('/check-username', userController.checkUsername);
+router.delete('/delete/:id', AdminAuth, userController.deleteUser);
+router.post('/check-username', authLimiter, userController.checkUsername);
 router.get('/get-all-user', AdminAuth, userController.getAllUsers);
 router.put('/update/:id', AdminAuth, upload.single('profileImage'), userController.updateAnyUserByAdmin);
 
@@ -27,10 +33,10 @@ router.put('/update/:id', AdminAuth, upload.single('profileImage'), userControll
 
 /* ========== ✅ Password Reset & Email ========== */
 // طلب رابط إعادة تعيين الباسورد
-router.post('/request-password-reset', userController.requestPasswordReset);
+router.post('/request-password-reset', emailLimiter, userController.requestPasswordReset);
 
 // تنفيذ إعادة تعيين الباسورد
-router.post('/reset-password', userController.resetPassword);
+router.post('/reset-password', authLimiter, userController.resetPassword);
 
 router.post('/verify-reset-token', userController.verifyResetToken);
 

@@ -1,126 +1,121 @@
-/* ========= uses same tokens already defined globally ========= */
-@keyframes au-pan{ to{ background-position:200% 200%; } }
-@keyframes au-shine{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+/* ===== My orders (Qandeel) — scoped to .au-orders ===== */
+.au-orders { min-height: 100svh; color: var(--q-text); padding: clamp(32px, 5vw, 64px) 20px clamp(64px, 8vw, 112px); }
+.au-orders .au-container { max-width: 1040px; margin: 0 auto; }
+.au-orders .muted { color: var(--q-muted); }
 
-/* PAGE */
-.au-page.au-orders{
-  min-height:100svh;
-  background: var(--bg-grad) fixed;
-  background-size:160% 160%;
-  animation: au-pan 20s linear infinite;
-  color: var(--text);
-  font-family: system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;
-  padding:34px 18px 80px;
+.au-orders .orders-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 28px; }
+.au-orders .title { margin: 0; font: 700 clamp(40px, 6vw, 80px)/0.95 var(--q-display); letter-spacing: -0.035em; font-variation-settings: "wdth" 85; }
+.au-orders .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.au-orders .chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--q-r-pill);
+  background: var(--q-surface-2);
+  border: 1px solid var(--q-line);
+  font-size: 14px; font-weight: 600;
 }
-.au-page.au-orders.au-dark{
-  --bg-grad:#0B0D19;
-  --text:#f5f5f5; --muted:#b7bccf;
-  --surface: rgba(255,255,255,0.06);
-  --surface-strong: rgba(255,255,255,0.10);
-  --chip-bg: rgba(255,255,255,0.10);
-  --chip-border: rgba(255,255,255,0.22);
-  --border: rgba(255,255,255,0.18);
-  --ring: rgba(255,255,255,0.12);
-  background-size:auto; animation:none;
-}
-.au-orders .au-container{ max-width:var(--container-max); margin:0 auto; }
-.au-orders .muted{ color:var(--muted); }
+.au-orders .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--q-muted); }
+.au-orders .chip--pending::before { background: var(--q-warning); }
+.au-orders .chip--done::before { background: var(--q-success); }
 
-/* HEADER */
-.au-orders .orders-header{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
-.au-orders .title{ margin:0; font-size:30px; letter-spacing:.2px; }
-.au-orders .chips{ display:flex; gap:8px; flex-wrap:wrap; }
-.au-orders .chip{
-  padding:6px 10px; background:var(--chip-bg); border:1px solid var(--chip-border);
-  border-radius:999px; font-size:12px;
-}
+.au-orders .orders-error { margin-bottom: 18px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--q-danger) 12%, transparent); color: var(--q-danger); font-weight: 600; }
 
-/* CARDS */
-.au-orders .au-card{
-  background: linear-gradient(180deg,var(--surface),var(--surface-strong));
-  border:1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  box-shadow: 0 6px 24px rgba(0,0,0,.18), inset 0 1px 0 var(--ring);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+.au-orders .au-card {
+  background: var(--q-surface);
+  border: 1px solid var(--q-line);
+  border-radius: var(--q-r-lg);
+  padding: clamp(18px, 2.4vw, 26px);
+  box-shadow: var(--q-shadow-sm);
 }
-.au-orders .orders-list{ display:grid; gap:14px; }
-.au-orders .order-card .order-head{
-  display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px;
+.au-orders .orders-list { display: grid; gap: 14px; }
+
+.au-orders .order-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.au-orders .order-head .left { display: grid; gap: 8px; min-width: 0; }
+.au-orders .row1 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.au-orders .order-id { font: 700 20px/1.1 var(--q-display); letter-spacing: -0.01em; }
+.au-orders .row2 { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+.au-orders .status-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--q-r-pill);
+  font-size: 13px; font-weight: 700; text-transform: capitalize;
+  background: var(--q-surface-2);
+  color: var(--q-text);
 }
-.au-orders .order-card .row1{ display:flex; align-items:center; gap:10px; }
-.au-orders .order-id{ font-weight:800; }
-.au-orders .status-chip{
-  padding:4px 10px; border-radius:999px; border:1px solid var(--chip-border); background:var(--chip-bg); font-size:12px;
+.au-orders .status-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--q-muted); }
+.au-orders .status-chip.pending, .au-orders .status-chip.processing { background: color-mix(in srgb, var(--q-warning) 15%, transparent); }
+.au-orders .status-chip.pending::before, .au-orders .status-chip.processing::before { background: var(--q-warning); }
+.au-orders .status-chip.shipped { background: var(--q-primary-soft); }
+.au-orders .status-chip.shipped::before { background: var(--q-primary); }
+.au-orders .status-chip.completed, .au-orders .status-chip.delivered { background: color-mix(in srgb, var(--q-success) 15%, transparent); }
+.au-orders .status-chip.completed::before, .au-orders .status-chip.delivered::before { background: var(--q-success); }
+.au-orders .status-chip.cancelled { background: color-mix(in srgb, var(--q-danger) 12%, transparent); }
+.au-orders .status-chip.cancelled::before { background: var(--q-danger); }
+
+.au-orders .order-thumbs { display: flex; margin-top: 4px; }
+.au-orders .order-thumbs img, .au-orders .order-thumbs .img-ph {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--q-surface);
+  background: var(--q-surface-2);
 }
-.au-orders .status-chip.delivered{ border-color:rgba(50,205,50,.35); }
-.au-orders .status-chip.pending,
-.au-orders .status-chip.processing{ border-color:rgba(255,193,7,.45); }
-.au-orders .order-head .right{ display:flex; align-items:center; gap:10px; }
-.au-orders .total{ display:grid; text-align:right; }
-.au-orders .total .sum{ font-size:18px; font-weight:800; }
+.au-orders .order-thumbs > * + * { margin-left: -10px; }
 
-.au-orders .au-btn{
-  appearance:none; border:1px solid var(--border); background:rgba(255,255,255,.08);
-  color:var(--text); padding:9px 12px; border-radius:12px; cursor:pointer;
-  transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
+.au-orders .order-head .right { display: flex; align-items: center; gap: 18px; }
+.au-orders .total { display: grid; text-align: right; gap: 2px; }
+.au-orders .total .muted { font-size: 13px; }
+.au-orders .total .sum { font: 800 22px/1.1 var(--q-display); font-variant-numeric: tabular-nums; }
+
+.au-orders .au-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 42px; padding: 0 18px;
+  border-radius: var(--q-r-pill);
+  border: 1px solid var(--q-line-strong);
+  background: transparent;
+  color: var(--q-text);
+  font: 600 14.5px/1 var(--q-body);
+  cursor: pointer;
+  transition: border-color 0.25s var(--q-ease);
 }
-.au-orders .au-btn:hover{ transform:translateY(-1px); box-shadow:0 6px 14px rgba(0,0,0,.2); }
-.au-orders .au-btn.ghost{ background:transparent; }
+.au-orders .au-btn:hover { border-color: var(--q-text); }
+.au-orders .au-btn:focus-visible { outline: 2px solid var(--q-primary); outline-offset: 2px; }
 
-/* TABLE */
-.au-orders .order-body{ display:none; }
-.au-orders .order-body.open{ display:block; }
+/* items */
+.au-orders .order-body { display: none; }
+.au-orders .order-body.open { display: block; margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--q-line); animation: ord-open 0.45s var(--q-ease); }
+@keyframes ord-open { from { opacity: 0; transform: translateY(-6px); } }
 
-/* ✅ تثبيت عرض الأعمدة وضمان أن القيم تحت العناوين */
-.au-orders .au-table{
-  width:100%;
-  border-collapse:collapse;
-  border-top:1px solid var(--border);
-  table-layout: fixed;                 /* <-- مهم */
+.au-orders .au-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.au-orders .au-table th, .au-orders .au-table td { padding: 12px 6px; border-bottom: 1px solid var(--q-line); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.au-orders .au-table th { text-align: left; color: var(--q-muted); font-weight: 600; font-size: 13.5px; }
+.au-orders .t-right { text-align: right; }
+.au-orders .t-center { text-align: center; }
+.au-orders .t-product { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.au-orders .t-product img, .au-orders .t-product .img-ph { width: 44px !important; height: 44px; flex: none; border-radius: 10px !important; object-fit: cover; background: var(--q-surface-2); }
+.au-orders .prod-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+.au-orders .order-summary { margin-top: 12px; display: grid; gap: 6px; }
+.au-orders .order-summary .row { display: flex; justify-content: space-between; color: var(--q-muted); font-variant-numeric: tabular-nums; }
+.au-orders .order-summary .row.total { color: var(--q-text); font: 800 18px/1.3 var(--q-display); padding-top: 8px; border-top: 1px dashed var(--q-line-strong); display: flex; text-align: left; }
+
+.au-orders .au-empty-card { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 56px 24px; }
+.au-orders .empty-title { font: 700 26px/1.1 var(--q-display); }
+.au-orders .empty-sub { color: var(--q-muted); max-width: 40ch; margin-bottom: 8px; }
+
+.au-orders .au-skeleton-list { display: grid; gap: 14px; }
+.au-orders .au-skeleton {
+  height: 120px; border-radius: var(--q-r-lg);
+  background: linear-gradient(100deg, var(--q-surface-2) 30%, var(--q-bg-alt) 50%, var(--q-surface-2) 70%) 0 0 / 300% 100%;
+  animation: ord-shimmer 1.4s linear infinite;
 }
-.au-orders .au-table th, .au-orders .au-table td{
-  padding:12px 10px; border-bottom:1px solid var(--border);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+@keyframes ord-shimmer { to { background-position: -150% 0; } }
+
+@media (max-width: 680px) {
+  .au-orders .order-head .right { width: 100%; justify-content: space-between; }
+  .au-orders .total { text-align: left; }
+  .au-orders .au-table col:nth-child(2), .au-orders .au-table col:nth-child(4) { width: 0 !important; }
+  .au-orders .au-table th:nth-child(4), .au-orders .au-table td:nth-child(4),
+  .au-orders .au-table th:nth-child(3), .au-orders .au-table td:nth-child(3) { display: none; }
 }
-.au-orders .au-table th{ text-align:left; color:var(--muted); font-weight:600; font-size:13px; }
-.au-orders .t-right{text-align:right;} .au-orders .t-center{text-align:center;}
-.au-orders .t-product{ display:flex; align-items:center; gap:12px; min-width:0; }
-
-/* ✅ أعرض المنتج أكبر والباقي بنِسَب ثابتة */
-.au-orders .au-table th:nth-child(1), .au-orders .au-table td:nth-child(1){ width:52%; }
-.au-orders .au-table th:nth-child(2), .au-orders .au-table td:nth-child(2){ width:10%; text-align:center; }
-.au-orders .au-table th:nth-child(3), .au-orders .au-table td:nth-child(3){ width:16%; text-align:right; }
-.au-orders .au-table th:nth-child(4), .au-orders .au-table td:nth-child(4){ width:10%; text-align:right; }
-.au-orders .au-table th:nth-child(5), .au-orders .au-table td:nth-child(5){ width:12%; text-align:right; }
-
-/* اسم المنتج يقبل ellipsis بدون تغيير JSX */
-.au-orders .t-product span:last-child{
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
-
-.au-orders .img-ph{
-  width:40px; height:40px; border-radius:6px; background:rgba(255,255,255,.08); border:1px solid var(--border);
-}
-
-/* ORDER SUMMARY (foot) */
-.au-orders .order-summary{ margin-top:10px; border-top:1px dashed var(--border); padding-top:10px; }
-.au-orders .order-summary .row{ display:flex; align-items:center; justify-content:space-between; padding:6px 0; }
-.au-orders .order-summary .total span:last-child{ font-size:18px; font-weight:800; }
-
-/* EMPTY & SKELETON */
-.au-orders .au-empty-card{ text-align:center; padding:24px; }
-.au-orders .empty-title{ font-size:18px; font-weight:800; margin-bottom:6px; }
-.au-orders .empty-sub{ color:var(--muted); }
-.au-orders .au-skeleton-list{ display:grid; gap:10px; }
-.au-orders .au-skeleton{
-  height:72px; border-radius:14px;
-  background:linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.12), rgba(255,255,255,.06));
-  animation: au-shine 1.2s linear infinite; background-size:200% 100%;
-}
-
-/* 📱 موبايل: تمرير أفقي بدل ما يتكسّر الجدول */
-@media (max-width: 720px){
-  .au-orders .order-body{ overflow-x:auto; }
-  .au-orders .au-table{ min-width:720px; }
+@media (prefers-reduced-motion: reduce) {
+  .au-orders .au-skeleton { animation: none; }
 }

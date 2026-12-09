@@ -3,12 +3,12 @@ import { API_BASE } from "../config";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import "../styles/Checkout.css";
+import { imageUrl } from "../theme/toast";
 
 // 👇 استخدم متغيّر البيئة أو الدومين المباشر في الإنتاج
 
 
 export default function Checkout({
-  darkMode = true,
   token = localStorage.getItem("token") || "",
   authHeader = token ? { Authorization: `Bearer ${token}` } : {},
   setCartItems = () => {},
@@ -339,8 +339,9 @@ export default function Checkout({
 
   /* ---------------- UI ---------------- */
   return (
-    <div className={`au-page ${darkMode ? "au-dark" : ""}`}>
+    <div className="au-page co">
       <div className="au-container">
+        <h1 className="co-title">Checkout</h1>
         <div className="au-stepper">
           <StepBadge active={step >= 1} label="Cart" idx={1} current={step === 1} />
           <StepLine />
@@ -354,7 +355,7 @@ export default function Checkout({
           {step === 1 && (
             <section className="au-grid">
               <div className="au-card">
-                <h2 className="au-h2">Your Cart</h2>
+                <h2 className="au-h2">Your cart</h2>
                 {loadingCart ? (
                   <div className="au-skeleton-list">
                     <div className="au-skeleton" />
@@ -362,7 +363,7 @@ export default function Checkout({
                     <div className="au-skeleton" />
                   </div>
                 ) : !cart.length ? (
-                  <div className="au-empty">Your cart is empty.</div>
+                  <div className="au-empty">Your cart is empty. <a href="/products">Browse the shop</a></div>
                 ) : (
                   <table className="au-table">
                     <thead>
@@ -379,8 +380,8 @@ export default function Checkout({
                           <td className="t-product">
                             {prod.prodImage ? (
                               <img
-                                src={`${API_BASE}/uploads/${prod.prodImage}`}
-                                alt="prod"
+                                src={imageUrl(prod.prodImage)}
+                                alt=""
                                 width="40"
                                 style={{ borderRadius: "6px" }}
                               />
@@ -422,7 +423,7 @@ export default function Checkout({
               </div>
 
               <div className="au-card">
-                <h3 className="au-h3">Order Note</h3>
+                <h3 className="au-h3">Order note</h3>
                 <textarea
                   className="au-input"
                   placeholder="Delivery notes (optional)"
@@ -445,7 +446,7 @@ export default function Checkout({
                 </div>
                 <div className="au-actions">
                   <button className="au-btn" onClick={onNext} disabled={nextDisabled()}>
-                    Continue to Payment
+                    Continue to payment
                   </button>
                 </div>
               </div>
@@ -456,7 +457,7 @@ export default function Checkout({
           {step === 2 && (
             <section className="au-grid">
               <div className="au-card">
-                <h2 className="au-h2">Payment Details</h2>
+                <h2 className="au-h2">Payment</h2>
 
                 {paymentMethod === "card" && (
                   <>
@@ -570,13 +571,13 @@ export default function Checkout({
                     Back
                   </button>
                   <button className="au-btn" onClick={onNext} disabled={nextDisabled()}>
-                    Shipping Details
+                    Continue to shipping
                   </button>
                 </div>
               </div>
 
               <div className="au-card">
-                <h3 className="au-h3">Order Summary</h3>
+                <h3 className="au-h3">Order summary</h3>
                 <div className="au-summary">
                   <div className="row">
                     <span>Subtotal</span>
@@ -599,7 +600,7 @@ export default function Checkout({
           {step === 3 && (
             <section className="au-grid">
               <div className="au-card">
-                <h2 className="au-h2">Shipping Details</h2>
+                <h2 className="au-h2">Shipping address</h2>
                 <div className="au-form">
                   <label className="au-label">
                     Full Name *
@@ -743,14 +744,14 @@ export default function Checkout({
               </div>
 
               <div className="au-card">
-                <h3 className="au-h3">Order Summary</h3>
+                <h3 className="au-h3">Order summary</h3>
                 <div className="au-items" style={{ marginBottom: 10 }}>
                   {cart.map((prod) => (
                     <div key={prod.id} className="au-item">
                       {prod.prodImage ? (
                         <img
-                          src={`${API_BASE}/uploads/${prod.prodImage}`}
-                          alt="prod"
+                          src={imageUrl(prod.prodImage)}
+                          alt=""
                           width="40"
                           style={{ borderRadius: "6px" }}
                         />
@@ -810,11 +811,11 @@ export default function Checkout({
                         startCountdown();
                       }}
                     >
-                      Place Order
+                      Place order
                     </button>
                   )}
                   <div className="au-hint">
-                    Long-press to confirm instantly, or click once to start a 3s countdown.
+                    Click once to start a 3-second countdown you can cancel, or press and hold to place it right away.
                   </div>
                 </div>
               </div>
@@ -828,12 +829,12 @@ export default function Checkout({
           <div className="au-modal">
             {stage === "processing" ? (
               <>
-                <div className="title">Processing Order</div>
+                <div className="title">Placing your order…</div>
                 <div className="au-loader" />
               </>
             ) : (
               <>
-                <div className="title">Order Placed</div>
+                <div className="title">Order placed</div>
                 <div className="au-check" />
               </>
             )}

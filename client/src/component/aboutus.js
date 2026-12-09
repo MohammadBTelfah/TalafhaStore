@@ -1,276 +1,140 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
+import { Link } from "react-router-dom";
+import { FiShield, FiTruck, FiRotateCcw, FiMessageCircle } from "react-icons/fi";
+import { gsap, SplitText, useGSAP } from "../motion/smooth";
+import { LanternMark } from "../theme/Logo";
 import "../styles/AboutUs.css";
-import OrderLoop from "../component/OrderLoop";
-import {
-  FaTruckFast,
-  FaShieldHalved,
-  FaHeadset,
-  FaRotateLeft,
-  FaLeaf,
-  FaStar,
-  FaBoxesStacked,
-  FaUsers,
-} from "react-icons/fa6";
 
-function Reveal({ children, delay = 0, className = "", as: Tag = "section" }) {
-  const ref = useRef(null);
-  const [inview, setInview] = useState(false);
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setInview(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+const PROMISES = [
+  { icon: <FiShield />, title: "Secure checkout", desc: "Your account and order details stay private, and every order is tied to your profile." },
+  { icon: <FiTruck />, title: "Delivery across Jordan", desc: "Most orders arrive in 2 to 5 business days, wherever you are." },
+  { icon: <FiRotateCcw />, title: "30-day returns", desc: "Changed your mind? Return the item in its original condition for a full refund." },
+  { icon: <FiMessageCircle />, title: "Answers from people", desc: "Write to us from the contact page and someone from the team replies." },
+];
 
-  return (
-    <Tag
-      ref={ref}
-      className={`reveal ${inview ? "inview" : ""} ${className}`}
-      style={{ "--reveal-delay": `${delay}ms` }}
-    >
-      {children}
-    </Tag>
-  );
-}
+const STEPS = [
+  { t: "Pick what you need", d: "Browse by category, search, or filter by price." },
+  { t: "Check out your way", d: "Pay cash on delivery or by card. Your cart is saved to your account." },
+  { t: "We pack and ship", d: "Your order is checked, packed with care and sent to your address." },
+  { t: "Follow it to your door", d: "See every order and its status under My orders." },
+];
 
-function Counter({
-  end = 0,
-  duration = 1500,
-  decimals = 0,
-  suffix = "",
-  start = false,
-}) {
-  const [val, setVal] = useState(0);
+export default function AboutUs() {
+  const root = useRef(null);
 
-  useEffect(() => {
-    let rafId;
-    if (!start) {
-      setVal(0); // لو مش ظاهر القسم، خليه صفر
-      return;
-    }
+  useGSAP((ctx, contextSafe) => {
+    if (reduceMotion()) return;
+    let splits = [];
+    const run = contextSafe(() => {
+      // hero: lines rise out of a mask, the lantern lights up
+      const title = SplitText.create(".au-title", { type: "lines", mask: "lines" });
+      splits.push(title);
+      gsap.timeline({ defaults: { ease: "power4.out" } })
+        .from(title.lines, { yPercent: 110, duration: 1, stagger: 0.09 })
+        .from(".au-hero-mark", { y: -30, rotate: -10, opacity: 0, duration: 1, ease: "elastic.out(1, 0.6)", transformOrigin: "50% 0%" }, "-=0.8")
+        .from(".au-hero-mark .q-lantern-window", { opacity: 0, duration: 0.6 }, "-=0.4");
 
-    const t0 = performance.now();
-    const tick = (t) => {
-      const p = Math.min((t - t0) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
-      setVal(end * eased);
-      if (p < 1) rafId = requestAnimationFrame(tick);
-    };
+      // the story reads itself: each word warms from muted to full ink as you scroll
+      const story = SplitText.create(".au-story-text", { type: "words" });
+      splits.push(story);
+      gsap.fromTo(story.words, { opacity: 0.18 }, {
+        opacity: 1, stagger: 0.05, ease: "none",
+        scrollTrigger: { trigger: ".au-story", start: "top 70%", end: "bottom 55%", scrub: true },
+      });
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [start, end, duration]);
+      // the step line draws as you scroll through the steps
+      gsap.fromTo(".au-steps-line", { scaleY: 0 }, {
+        scaleY: 1, ease: "none", transformOrigin: "top",
+        scrollTrigger: { trigger: ".au-steps-list", start: "top 70%", end: "bottom 60%", scrub: true },
+      });
+      gsap.utils.toArray(".au-step").forEach((el) => {
+        gsap.from(el, { x: 30, opacity: 0, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 82%" } });
+      });
+      gsap.from(".au-promise", { y: 40, opacity: 0, stagger: 0.08, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: ".au-promises", start: "top 78%" } });
+    });
+    document.fonts.ready.then(run);
+    return () => splits.forEach((s) => s.revert());
+  }, { scope: root });
 
   return (
-    <>
-      {decimals ? val.toFixed(decimals) : Math.round(val)}
-      {suffix}
-    </>
-  );
-}
-export default function AboutUs({ darkMode = false }) {
-  const values = [
-    {
-      icon: <FaShieldHalved />,
-      title: "Secure Payments",
-      desc: "Encrypted checkout and buyer protection on every order.",
-    },
-    {
-      icon: <FaTruckFast />,
-      title: "Fast Shipping",
-      desc: "Partner couriers with live tracking from cart to door.",
-    },
-    {
-      icon: <FaRotateLeft />,
-      title: "Easy Returns",
-      desc: "Clear, friendly return policy—zero hassle.",
-    },
-    {
-      icon: <FaHeadset />,
-      title: "Real Support",
-      desc: "People-first support that actually helps 24/7.",
-    },
-  ];
-
-  const stats = [
-    { icon: <FaBoxesStacked />, end: 12, suffix: "K+", label: "Products", decimals: 0, duration: 1600 },
-    { icon: <FaUsers />, end: 28, suffix: "K+", label: "Happy Customers", decimals: 0, duration: 1800 },
-    { icon: <FaTruckFast />, end: 48, suffix: "h", label: "Avg. Delivery", decimals: 0, duration: 1600 },
-    { icon: <FaStar />, end: 4.9, suffix: "", label: "Rating", decimals: 1, duration: 2000 },
-  ];
-
-  const steps = [
-    { t: "We curate", d: "We hand-pick items you actually want—quality over noise." },
-    { t: "We verify", d: "Trusted suppliers, honest listings, and clear specs." },
-    { t: "We deliver", d: "Fast, tracked shipping with careful packaging." },
-    { t: "We improve", d: "We ship changes weekly based on your feedback." },
-  ];
-
-  const statsRef = useRef(null);
-  const [startCount, setStartCount] = useState(false);
-
-  useEffect(() => {
-    const el = statsRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStartCount(true);      
-          io.disconnect();     
-        }
-      },
-      {
-        threshold: 0.15,        
-        rootMargin: "0px 0px -35% 0px", 
-      }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const [activeStep, setActiveStep] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setActiveStep((p) => (p + 1) % steps.length), 2000);
-    return () => clearInterval(id);
-  }, [steps.length]);
-
-  return (
-    <main className={`au-page ${darkMode ? "au-dark" : ""}`}>
-      <div className="au-container">
-        {/* HERO */}
-        <Reveal className="au-hero" as="section">
-          <div className="au-hero-copy animated-border">
-            <span className="au-kicker">Welcome to Talafha Store</span>
-            <h1>Shopping, simplified.</h1>
-            <p>
-              Talafha Store is a modern e-commerce brand focused on clarity, trust, and speed.
-              We bring carefully selected products, secure payments, and quick delivery— all wrapped in a sleek, delightful experience.
-            </p>
-            <div className="au-hero-bullets">
-              <span>
-                <FaShieldHalved /> Secure
-              </span>
-              <span>
-                <FaTruckFast /> Fast
-              </span>
-              <span>
-                <FaHeadset /> Helpful
-              </span>
-              <span>
-                <FaLeaf /> Thoughtful
-              </span>
-            </div>
-          </div>
-          <div className="au-hero-art animated-border">
-            <OrderLoop duration="9s" boxesFrom="right" />
-          </div>
-        </Reveal>
-
-        <Reveal as="section" className="au-values" delay={80}>
-          {values.map((v, i) => (
-            <article
-              className="au-card animated-border reveal-child"
-              style={{ "--i": i }}
-              key={v.title}
-            >
-              <div className="au-card-ico">{v.icon}</div>
-              <h3>{v.title}</h3>
-              <p>{v.desc}</p>
-            </article>
-          ))}
-        </Reveal>
-
-<Reveal as="section" className="au-stats animated-border" delay={120}>
-  <span ref={statsRef} className="io-sentinel" />
-
-  <div className="stagger">
-    {stats.map((s, i) => (
-      <div className="au-stat reveal-child" style={{ "--i": i }} key={s.label}>
-        <div className="au-stat-ico">{s.icon}</div>
-        <div className="au-stat-val">
-          <Counter
-            end={s.end}
-            decimals={s.decimals}
-            suffix={s.suffix}
-            duration={s.duration}
-            start={startCount}  
-          />
+    <main className="au" ref={root}>
+      {/* Hero */}
+      <section className="q-container au-hero">
+        <div>
+          <h1 className="q-display au-title">A small shop that keeps the light on for you.</h1>
+          <p className="q-lead au-hero-lead">
+            Qandeel means lantern. We named the store after the thing that hangs by the door and tells you someone is home.
+          </p>
         </div>
-        <div className="au-stat-lbl">{s.label}</div>
-      </div>
-    ))}
-  </div>
-</Reveal>
+        <LanternMark size={120} className="au-hero-mark" />
+      </section>
 
-        <Reveal as="section" className="au-steps animated-border" delay={120}>
-          <h2>How We Work</h2>
+      {/* Story */}
+      <section className="au-story">
+        <div className="q-container">
+          <p className="au-story-text">
+            We started Qandeel to make buying tech in Jordan feel simple. Clear photos, honest specs, prices in dinars,
+            and a person on the other end when you have a question. We would rather list fewer products we trust than
+            a thousand we don't.
+          </p>
+        </div>
+      </section>
+
+      {/* Promises */}
+      <section className="q-container au-section">
+        <h2 className="q-h2">What you can count on</h2>
+        <ul className="au-promises">
+          {PROMISES.map((p) => (
+            <li key={p.title} className="au-promise">
+              <span className="au-promise-icon" aria-hidden>{p.icon}</span>
+              <h3>{p.title}</h3>
+              <p>{p.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* How an order works: a real sequence, so it gets numbers */}
+      <section className="au-section au-steps">
+        <div className="q-container au-steps-grid">
+          <div className="au-steps-head">
+            <h2 className="q-h2">How an order works</h2>
+            <p className="q-lead">From the first click to the knock on your door.</p>
+          </div>
+          <div className="au-steps-list">
+          <span className="au-steps-line" aria-hidden />
           <ol>
-            {steps.map((s, i) => (
-              <li
-                key={i}
-                className={`reveal-child ${i === activeStep ? "active" : ""}`}
-                style={{ "--i": i }}
-              >
-                <div className="dot" />
-                <div className="content">
-                  <h4>{s.t}</h4>
+            {STEPS.map((s, i) => (
+              <li key={s.t} className="au-step">
+                <span className="au-step-n" aria-hidden>{i + 1}</span>
+                <div>
+                  <h3>{s.t}</h3>
                   <p>{s.d}</p>
                 </div>
               </li>
             ))}
           </ol>
-        </Reveal>
+          </div>
+        </div>
+      </section>
 
-        {/* QUOTES */}
-        <Reveal as="section" className="au-quotes" delay={120}>
-          {[
-            {
-              q: "Smooth experience, fast delivery, exactly as described.",
-              a: "Lara S.",
-            },
-            { q: "Support replied in minutes and solved it. 10/10!", a: "Omar H." },
-            { q: "My go-to shop for gifts—reliable and stylish.", a: "Rana K." },
-          ].map((c, i) => (
-            <figure
-              className="au-quote animated-border reveal-child"
-              style={{ "--i": i }}
-              key={i}
-            >
-              <FaStar className="q-star" />
-              <FaStar className="q-star" />
-              <FaStar className="q-star" />
-              <FaStar className="q-star" />
-              <FaStar className="q-star" />
-              <blockquote>{c.q}</blockquote>
-              <figcaption>— {c.a}</figcaption>
-            </figure>
-          ))}
-        </Reveal>
+      {/* Owner */}
+      <section className="q-container au-section au-owner">
+        <div className="au-owner-avatar" aria-hidden>MT</div>
+        <div>
+          <blockquote className="au-owner-quote">
+            Thank you for shopping with us. If there's something you want us to stock, or anything we can do better, tell me.
+          </blockquote>
+          <p className="au-owner-name">Mohammed Telfah, founder</p>
+        </div>
+      </section>
 
-        {/* OWNER */}
-        <Reveal as="section" className="au-owner animated-border" delay={120}>
-          <span className="au-owner-badge">Owner</span>
-          <img
-            src="https://scontent.famm6-1.fna.fbcdn.net/v/t39.30808-6/434036733_2426139024244661_1131875076272113628_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=a5f93a&_nc_ohc=Eny8wlZ14hMQ7kNvwHf89U2&_nc_oc=AdkDLDbpYPLsqUy99Dn2yO4xP2ocOIDAB6-5aML-jAgLcHyYutys0d021nJ71dPZb2ZJ4AYPrGSOpq_7fbWge8Hb&_nc_zt=23&_nc_ht=scontent.famm6-1.fna&_nc_gid=rHUAXDM84rXIM3Q2pqhGpA&oh=00_Afe8CdmrC0at8eTCj_TU9joLFl4xq505kBv1p40Se9eNdQ&oe=68F2674C"
-            alt="Store owner"
-            className="au-owner-photo"
-          />
-          <h3 className="au-owner-name">Mohammed Telfah</h3>
-          <p className="au-owner-note">
-            Thanks for supporting Talafha Store. Have ideas or special requests? I’d love to hear from you!
-          </p>
-        </Reveal>
-      </div>
+      <section className="q-container au-cta">
+        <Link to="/products" className="q-btn q-btn--primary">Browse the shop</Link>
+        <Link to="/contact" className="q-btn q-btn--ghost">Contact us</Link>
+      </section>
     </main>
   );
 }

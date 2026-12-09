@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { CountUp } from "../motion/motion";
 import {
-  Container, Box, Grid, Card, CardContent, Typography, Chip, Stack, Avatar,
+  Box, Grid, Card, CardContent, Typography, Chip, Stack, Avatar,
   Divider, Table, TableBody, TableCell, TableHead, TableRow, TableContainer,
   Paper, CircularProgress, Alert, IconButton, Tooltip
 } from "@mui/material";
@@ -177,8 +177,8 @@ export default function DashboardStats() {
                 <LineChart
                   height={280}
                   series={[
-                    { id: 'orders', data: ordersData, label: 'Orders' },
-                    { id: 'revenue', data: revenueData, label: 'Revenue' },
+                    { id: 'orders', data: ordersData, label: 'Orders', color: '#C65D3A' },
+                    { id: 'revenue', data: revenueData, label: 'Revenue', color: '#D6B98C' },
                   ]}
                   xAxis={[{ data: xDates, scaleType: 'point' }]}
                 />
@@ -193,7 +193,7 @@ export default function DashboardStats() {
                   Orders by status
                 </Typography>
                 {pieData.length ? (
-                  <PieChart height={280} series={[{ data: pieData, innerRadius: 40, paddingAngle: 4 }]} />
+                  <PieChart height={280} colors={['#C65D3A', '#D6B98C', '#7C2D12', '#8A6A4F', '#E3B162']} series={[{ data: pieData, innerRadius: 40, paddingAngle: 4 }]} />
                 ) : (
                   <Stack alignItems="center" justifyContent="center" sx={{ height: 280 }}>
                     <Typography color="text.secondary">No data</Typography>
