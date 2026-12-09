@@ -12,7 +12,7 @@ import { ThemeProvider, CssBaseline } from "@mui/material";
 import RegistrationForm from "./component/Register";
 import LoginForm from "./component/Login";
 import Success from "./EmailCompoent/GoogleSuccess";
-import DashboardLayoutSlots from "./adminComponent/dash";
+import AdminApp from "./admin/AdminApp";
 import ForgotPassword from "./EmailCompoent/ForgotPassword";
 import ResetPassword from "./EmailCompoent/ResetPassword";
 import VerifyEmail from "./EmailCompoent/VerifyEmail";
@@ -95,7 +95,7 @@ function App() {
             <Route path="/register" element={<PageFade><RegistrationForm /></PageFade>} />
             <Route path="/login" element={<PageFade><LoginForm /></PageFade>} />
 
-            <Route path="/dashboard" element={<DashboardLayoutSlots />} />
+            <Route path="/dashboard/*" element={<AdminApp darkMode={darkMode} toggleDarkMode={toggleDarkMode} />} />
 
             <Route path="/oauth-success" element={<Success />} />
             <Route path="/forgot-password" element={<PageFade><ForgotPassword /></PageFade>} />

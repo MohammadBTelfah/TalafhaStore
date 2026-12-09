@@ -12,15 +12,13 @@ let lenis = null;
 export const getLenis = () => lenis;
 
 /* Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync.
-   Off for people who ask for reduced motion, and on the admin dashboard
-   (which has its own scrolling panels). */
+   Off for people who ask for reduced motion. */
 export function SmoothScroll() {
   const { pathname } = useLocation();
-  const disabled = pathname.startsWith("/dashboard");
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || disabled) return;
+    if (reduce) return;
 
     lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
@@ -33,7 +31,7 @@ export function SmoothScroll() {
       lenis.destroy();
       lenis = null;
     };
-  }, [disabled]);
+  }, []);
 
   // new page: jump to top and let ScrollTrigger re-measure
   useEffect(() => {

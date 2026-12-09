@@ -172,8 +172,8 @@ exports.salesTimeseries = async (req, res) => {
         $addFields: {
           lineRevenue: {
             $multiply: [
-              { $toDouble: { $ifNull: ["$items.qty", 0] } },
-              { $toDouble: { $ifNull: ["$p.prodPrice", 0] } },
+              { $toDouble: { $ifNull: ["$items.quantity", { $ifNull: ["$items.qty", 0] }] } },
+              { $toDouble: { $ifNull: ["$items.priceAtTime", { $ifNull: ["$p.prodPrice", 0] }] } },
             ],
           },
         },
