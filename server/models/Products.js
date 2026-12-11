@@ -17,4 +17,7 @@ const productSchema = new mongoose.Schema({
   
 }, { timestamps: true });
 
+productSchema.index({ isFeatured: 1 });
+productSchema.index({ prodCategory: 1 });
+
 module.exports = mongoose.model('Product', productSchema);

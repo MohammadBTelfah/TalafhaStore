@@ -1,4 +1,5 @@
 import { API_BASE } from "../config";
+import { optimizeImg } from "../utils/img";
 import React, { useState, useEffect, useMemo } from "react";
 import { Menu, MenuItem, Drawer, Divider, ListItemIcon } from "@mui/material";
 import {
@@ -14,9 +15,9 @@ import "../styles/Navbar.css";
 const IMG_BASE = `${API_BASE}/uploads`;
 
 // Builds an image URL from a full URL or an old filename
-const getImageUrl = (v) => {
+const getImageUrl = (v, width = 160) => {
   if (!v) return "https://via.placeholder.com/800x600?text=No+Image";
-  return String(v).startsWith("http") ? v : `${IMG_BASE}/${String(v).replace(/\\/g, "/")}`;
+  return String(v).startsWith("http") ? optimizeImg(v, width) : `${IMG_BASE}/${String(v).replace(/\\/g, "/")}`;
 };
 
 const cleanToken = (raw) => {
@@ -312,7 +313,7 @@ export default function Navbar({ darkMode, toggleDarkMode }) {
                     layout
                     exit={{ opacity: 0, x: 40, transition: { duration: 0.2 } }}
                   >
-                    <img src={getImageUrl(item.product.prodImage)} alt="" />
+                    <img src={getImageUrl(item.product.prodImage)} alt="" loading="lazy" decoding="async" />
                     <div className="q-cart-info">
                       <p className="q-cart-name">{item.product.prodName}</p>
                       <p className="q-cart-price">JD {Number(item.product.prodPrice || 0).toFixed(2)}</p>

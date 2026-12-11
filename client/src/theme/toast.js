@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
+import { optimizeImg } from "../utils/img";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiCheck, FiAlertCircle } from "react-icons/fi";
 import { API_BASE } from "../config";
@@ -59,9 +60,9 @@ export async function addToCart(product, qty = 1) {
 }
 
 /* Image URL from a full URL or an old /uploads filename */
-export function imageUrl(v) {
+export function imageUrl(v, width = 800) {
   if (!v) return "https://via.placeholder.com/800x600?text=No+Image";
-  return String(v).startsWith("http") ? v : `${API_BASE}/uploads/${String(v).replace(/\\/g, "/").replace(/^\/+/, "")}`;
+  return String(v).startsWith("http") ? optimizeImg(v, width) : `${API_BASE}/uploads/${String(v).replace(/\\/g, "/").replace(/^\/+/, "")}`;
 }
 
 export const jd = (n) => `JD ${Number(n || 0).toFixed(2)}`;

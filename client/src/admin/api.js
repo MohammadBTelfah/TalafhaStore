@@ -1,8 +1,9 @@
 import axios from "axios";
+import { optimizeImg } from "../utils/img";
 import { API_BASE } from "../config";
 
 // One axios instance for the admin: base URL + the signed-in user's token.
-export const api = axios.create({ baseURL: API_BASE });
+export const api = axios.create({ baseURL: API_BASE, timeout: 60000 });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
@@ -16,10 +17,10 @@ export const errMsg = (e, fallback = "Something went wrong. Try again.") => {
 };
 
 // Cloudinary URL, Google avatar, or a legacy filename served from /uploads
-export const imgUrl = (v) => {
+export const imgUrl = (v, width = 160) => {
   if (!v) return "";
   const s = String(v);
-  return s.startsWith("http") ? s : `${API_BASE}/uploads/${s.replace(/\\/g, "/")}`;
+  return s.startsWith("http") ? optimizeImg(s, width) : `${API_BASE}/uploads/${s.replace(/\\/g, "/")}`;
 };
 
 export const money = (n) =>

@@ -82,6 +82,9 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(mongoSanitize);
 
+// Lightweight wake-up / uptime check (no DB, not rate limited)
+app.get('/api/health', (req, res) => res.json({ ok: true }));
+
 // ✅ Global rate limiter for the whole API
 app.use('/api', apiLimiter);
 

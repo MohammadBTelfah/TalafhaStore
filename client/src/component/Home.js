@@ -67,7 +67,7 @@ function Hero({ products, ready }) {
           <div className="q-hero-picks">
             {picks.map((p, i) => (
               <div key={p._id} className={`q-hero-pick q-hero-pick--${i}`}>
-                <img src={imageUrl(p.prodImage)} alt="" />
+                <img src={imageUrl(p.prodImage, 600)} alt="" fetchPriority={i === 0 ? "high" : "auto"} decoding="async" />
               </div>
             ))}
           </div>
@@ -112,7 +112,7 @@ function Categories({ products, cats }) {
 
   const rows = useMemo(() => cats.map((c) => {
     const items = products.filter((p) => String(p.prodCategory?._id || p.prodCategory) === String(c._id));
-    return { id: c._id, name: c.name, count: items.length, img: items[0] ? imageUrl(items[0].prodImage) : null };
+    return { id: c._id, name: c.name, count: items.length, img: items[0] ? imageUrl(items[0].prodImage, 600) : null };
   }), [cats, products]);
 
   const { contextSafe } = useGSAP(() => {
@@ -351,13 +351,13 @@ export default function Home() {
     let alive = true;
     (async () => {
       try {
-        const [all, feat, cat] = await Promise.all([
+        // featured is a subset of all products: one request instead of two
+        const [all, cat] = await Promise.all([
           axios.get(`${API_BASE}/api/products/getall`),
-          axios.get(`${API_BASE}/api/products/featured`),
           axios.get(`${API_BASE}/api/categories/getAll`),
         ]);
         if (!alive) return;
-        const featList = Array.isArray(feat.data) ? feat.data : feat.data?.data || [];
+        const featList = (all.data || []).filter((p) => p.isFeatured).slice(0, 6);
         const catList = Array.isArray(cat.data) ? cat.data : cat.data?.categories || [];
         setProducts(all.data || []);
         setFeatured(featList.length ? featList : (all.data || []).slice(0, 6));

@@ -204,7 +204,7 @@ export default function OrderHistory({
                       <span>{o.items.reduce((n, it) => n + it.qty, 0)} items</span>
                     </div>
                     <div className="order-thumbs" aria-hidden>
-                      {o.items.slice(0, 4).map((it) => (it.prodImage ? <img key={it.id} src={imageUrl(it.prodImage)} alt="" /> : <span key={it.id} className="img-ph" />))}
+                      {o.items.slice(0, 4).map((it) => (it.prodImage ? <img key={it.id} src={imageUrl(it.prodImage, 160)} alt="" loading="lazy" decoding="async" /> : <span key={it.id} className="img-ph" />))}
                     </div>
                   </div>
                   <div className="right">
@@ -251,7 +251,7 @@ export default function OrderHistory({
                           <td className="t-product">
                             {prod.prodImage ? (
                              <img
-                                src={imageUrl(prod.prodImage)}
+                                src={imageUrl(prod.prodImage, 200)}
                                 alt=""
                                 width="40"
                                 style={{ borderRadius: "6px" }}

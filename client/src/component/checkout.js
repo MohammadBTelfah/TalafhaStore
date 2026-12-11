@@ -380,7 +380,7 @@ export default function Checkout({
                           <td className="t-product">
                             {prod.prodImage ? (
                               <img
-                                src={imageUrl(prod.prodImage)}
+                                src={imageUrl(prod.prodImage, 200)}
                                 alt=""
                                 width="40"
                                 style={{ borderRadius: "6px" }}
@@ -750,7 +750,7 @@ export default function Checkout({
                     <div key={prod.id} className="au-item">
                       {prod.prodImage ? (
                         <img
-                          src={imageUrl(prod.prodImage)}
+                          src={imageUrl(prod.prodImage, 200)}
                           alt=""
                           width="40"
                           style={{ borderRadius: "6px" }}

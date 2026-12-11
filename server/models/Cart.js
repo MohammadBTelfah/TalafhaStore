@@ -10,4 +10,7 @@ const cartSchema = new mongoose.Schema({
     variant: { type: String } // Optional field for product variants
     
 }, { timestamps: true });
+// every cart request looks the cart up by its owner
+cartSchema.index({ user: 1 });
+
 module.exports = mongoose.model('Cart', cartSchema);

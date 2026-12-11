@@ -48,7 +48,7 @@ const prodImage = result.secure_url;
 // ✅ Get all products
 exports.getAllProducts = async (req, res) => {
   try {
-    const products = await Product.find().populate('prodCategory');
+    const products = await Product.find().populate('prodCategory', 'name').lean();
     res.status(200).json(products);
   } catch (err) {
     res.status(500).json({ message: 'Error fetching products', error: err.message });
@@ -130,7 +130,8 @@ exports.getFeaturedProducts = async (req, res) => {
   try {
 const products = await Product.find({ isFeatured: true })
   .limit(6)
-  .populate('prodCategory');
+  .populate('prodCategory', 'name')
+  .lean();
     res.status(200).json(products);
   } catch (err) {
     res.status(500).json({ message: 'Error fetching featured products', error: err.message });

@@ -97,7 +97,8 @@ exports.getAllOrders = async (req, res) => {
 
     const orders = await Orders.find({ user: userId })
       .populate('items.product')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
     console.log('[getAllOrders] count =', orders.length);
 
@@ -112,9 +113,12 @@ exports.getAllOrders = async (req, res) => {
 // ========== Admin (كما هو) ==========
 exports.getAllOrdersAdmin = async (req, res) => {
   try {
+    // only the fields the dashboard shows (never the user's password hash)
     const orders = await Orders.find()
-      .populate('items.product')
-      .populate('user');
+      .populate('items.product', 'prodName prodImage prodPrice discount')
+      .populate('user', 'fullName username email phone profileImage')
+      .sort({ createdAt: -1 })
+      .lean();
     return res.status(200).json(orders);
   } catch (err) {
     return res.status(500).json({ message: 'Error fetching orders', error: err.message });
@@ -142,8 +146,9 @@ exports.updateOrderStatus = async (req, res) => {
       { $set: { status: normalized } },
       { new: true }
     )
-      .populate('items.product')
-      .populate('user');
+      .populate('items.product', 'prodName prodImage prodPrice discount')
+      .populate('user', 'fullName username email phone profileImage')
+      .lean();
 
     if (!updated) return res.status(404).json({ message: 'Order not found' });
     return res.status(200).json(updated);

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, lazy, Suspense } from "react";
 import "./App.css";
 import { BrowserRouter, Route, Routes, useLocation, useOutlet } from "react-router-dom";
 import { AnimatePresence, MotionConfig } from "framer-motion";
@@ -6,25 +6,54 @@ import { PageFade, SiteMotion } from "./motion/motion";
 import { SmoothScroll } from "./motion/smooth";
 import "./theme/tokens.css";
 import { makeQandeelTheme } from "./theme/muiTheme";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ThemeProvider, CssBaseline } from "@mui/material";
 
-import RegistrationForm from "./component/Register";
-import LoginForm from "./component/Login";
-import Success from "./EmailCompoent/GoogleSuccess";
-import AdminApp from "./admin/AdminApp";
-import ForgotPassword from "./EmailCompoent/ForgotPassword";
-import ResetPassword from "./EmailCompoent/ResetPassword";
-import VerifyEmail from "./EmailCompoent/VerifyEmail";
 import Navbar from "./component/Navbar";
 import Footer from "./component/Footer";
-import ContactUs from "./component/contactus";
-import AboutUs from "./component/aboutus";
 import Home from "./component/Home";
-import ProfilePage from "./component/ProfilePage";
-import ProductsPage from "./component/proudcts";
-import Checkout from "./component/checkout";
-import OrderHistory from "./component/orderHistory";
+
+/* Every page except Home loads on demand, so the first visit only downloads
+   what it shows. Each page gets its own boundary so the navbar never blinks. */
+const loaders = {
+  products: () => import("./component/proudcts"),
+  checkout: () => import("./component/checkout"),
+};
+function page(load) {
+  const C = lazy(load);
+  return function LazyPage(props) {
+    return (
+      <Suspense fallback={<div style={{ minHeight: "70vh" }} aria-busy="true" />}>
+        <C {...props} />
+      </Suspense>
+    );
+  };
+}
+const RegistrationForm = page(() => import("./component/Register"));
+const LoginForm = page(() => import("./component/Login"));
+const Success = page(() => import("./EmailCompoent/GoogleSuccess"));
+const AdminApp = page(() => import("./admin/AdminApp"));
+const ForgotPassword = page(() => import("./EmailCompoent/ForgotPassword"));
+const ResetPassword = page(() => import("./EmailCompoent/ResetPassword"));
+const VerifyEmail = page(() => import("./EmailCompoent/VerifyEmail"));
+const ContactUs = page(() => import("./component/contactus"));
+const AboutUs = page(() => import("./component/aboutus"));
+const ProfilePage = page(() => import("./component/ProfilePage"));
+const ProductsPage = page(loaders.products);
+const Checkout = page(loaders.checkout);
+const OrderHistory = page(() => import("./component/orderHistory"));
+
+// Once the first page is idle, fetch the pages people open next so they open instantly
+function usePrefetchLikelyPages() {
+  useEffect(() => {
+    const go = () => Object.values(loaders).forEach((l) => l().catch(() => {}));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(go, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(go, 2500);
+    return () => clearTimeout(t);
+  }, []);
+}
 /* Colors live in theme/tokens.css; this only flips light/dark on <html> */
 function ThemeSync({ darkMode }) {
   useEffect(() => {
@@ -65,10 +94,10 @@ function App() {
   }, [darkMode]);
 
   const theme = useMemo(() => makeQandeelTheme(darkMode), [darkMode]);
+  usePrefetchLikelyPages();
 
   return (
-    <GoogleOAuthProvider clientId="1084671829453-fa427391f1jfk5fmr07mv57eclobfhfc.apps.googleusercontent.com">
-      <BrowserRouter>
+    <BrowserRouter>
         <ThemeSync darkMode={darkMode} />
         <SmoothScroll />
         <SiteMotion />
@@ -105,7 +134,6 @@ function App() {
         </ThemeProvider>
         </MotionConfig>
       </BrowserRouter>
-    </GoogleOAuthProvider>
   );
 }
 

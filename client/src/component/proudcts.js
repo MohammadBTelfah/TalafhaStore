@@ -1,4 +1,5 @@
 import { API_BASE } from "../config";
+import { optimizeImg } from "../utils/img";
 // src/pages/ProductsPage.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
@@ -49,7 +50,7 @@ export default function ProductsPage({ darkMode }) {
   // Helpers
   const getImageUrl = (v) => {
     if (!v) return "https://via.placeholder.com/800x600?text=No+Image";
-    return v.startsWith("http") ? v : `${IMG_BASE}/${String(v).replace(/\\/g, "/")}`;
+    return v.startsWith("http") ? optimizeImg(v, 800) : `${IMG_BASE}/${String(v).replace(/\\/g, "/")}`;
   };
   const sameId = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
   const catIdOf = (p) => {
